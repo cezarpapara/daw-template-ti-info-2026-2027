@@ -23,7 +23,7 @@ final class HelloController extends AbstractController
 
         return $this->json([
             'date' => $now->format('Y-m-d'),
-            'time' => $now->formatt('H:i:s'),
+            'time' => $now->format('H:i:s'),
             'timezone' => $now->getTimezone()->getName(),
         ]);
     }
