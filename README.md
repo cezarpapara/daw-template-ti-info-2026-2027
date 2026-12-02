@@ -1,23 +1,15 @@
-# Template de proiect – Programare Web / Dezvoltarea Aplicațiilor Web
-
-Proiect de pornire pentru laboratorul disciplinelor **Programare Web** (Tehnologia Informației, anul IV) și **Dezvoltarea Aplicațiilor Web** (Informatică, anul II, învățământ cu frecvență), Universitatea „Vasile Alecsandri” din Bacău, anul universitar 2026–2027.
-
-Titular: Ș.l. dr. ing. Eusebiu Pruteanu · Laborator: Asist. univ. drd. asoc. Cezar-Marian Papară
-
-Proiectul este format din două aplicații separate, care comunică prin API:
-
-- **backend** – PHP Symfony, cu bază de date PostgreSQL;
-- **frontend** – React.
-
-Totul rulează în containere Docker; nu este nevoie să instalați PHP, Node.js sau PostgreSQL pe calculator.
-
-## Pornire rapidă
-
-```bash
-git clone https://github.com/cezarpapara/daw-template-ti-info-2026-2027.git
-cd daw-template-ti-info-2026-2027
-git checkout -b nume.prenume
-git push -u origin nume.prenume
-```
-
-Pașii pentru prima pornire a containerelor, modul de lucru cu Git și structura proiectului sunt descriși în documentul **Metodologie de lucru și template de proiect** și în îndrumarele de laborator, disponibile pe platforma disciplinei ([examene.pe.ub.ro](http://examene.pe.ub.ro/)) și pe grupul Microsoft Teams al disciplinei.
+# Magazinul nostru – proiect PW/DAW 2026–2027
+Aplicație web pentru a demonstra lucrul facut in timpul Laboratorului.
+## Tehnologii
+Symfony 8 (PHP 8.5), PostgreSQL 18, Doctrine ORM, React 19 + Vite, Docker Compose.
+## Rulare
+1. git clone https://github.com/cezarpapara/daw-template-ti-info-2026-2027.git
+2. git checkout proiect-popescu-ionescu
+3. docker compose -f backend/compose.yaml up -d --build
+4. docker compose -f frontend/compose.yaml up -d --build
+5. docker exec -it daw-php composer install
+6. docker exec -it daw-php php bin/console doctrine:migrations:migrate
+7. Datele de exemplu: backend/app/sql/date-exemplu.sql (rulat în DBeaver)
+8. Interfața: http://localhost:5173 · API: http://localhost:8080/api/doc
+## Contribuția fiecărui membru
+- Papuc Vladut: tot proiectul.
