@@ -44,6 +44,20 @@ export const api = {
   createProduct: (product) =>
     request('/api/products', { method: 'POST', body: JSON.stringify(product) }),
 
-  // DELETE /api/products/{id}
+   // DELETE /api/products/{id}
   deleteProduct: (id) => request(`/api/products/${id}`, { method: 'DELETE' }),
+
+  // GET /api/products/{id}/reviews
+  getReviews: (productId) => request(`/api/products/${productId}/reviews`),
+
+  // POST /api/reviews
+  createReview: (data) =>
+    request('/api/reviews', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    }),
+
+  // DELETE /api/reviews/{id}
+  deleteReview: (id) =>
+    request(`/api/reviews/${id}`, { method: 'DELETE' })
 }
