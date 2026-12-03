@@ -113,7 +113,7 @@ export default function ReviewSection({ productId }) {
 
   return (
     <section className="reviews">
-      <h2>Recenzii ({reviews.length})</h2>
+      <h2>Părerile clienților ({reviews.length})</h2>
       {averageRating !== null && (
         <p className="average-rating">Nota medie: {averageRating} din 5</p>
       )}
