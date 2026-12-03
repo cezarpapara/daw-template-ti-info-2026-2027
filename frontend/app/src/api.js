@@ -2,6 +2,10 @@
 // Adresa backend-ului vine din fisierul .env (VITE_API_URL).
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
+const REVIEWS_BASE = API_URL
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '')
+
 // Functie generala: trimite cererea si intoarce raspunsul JSON (sau arunca o eroare)
 async function request(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
@@ -19,6 +23,51 @@ async function request(path, options = {}) {
     throw new Error(data.error ?? `Eroare ${response.status}`)
   }
   return data
+}
+
+async function reviewError(res) {
+  const body = await res.json().catch(() => ({}))
+  const fields = body.errors || {}
+  const message =
+    Object.values(fields).join(' ') ||
+    body.error ||
+    `Eroare ${res.status}`
+  const error = new Error(message)
+  error.fields = fields
+  return error
+}
+
+export async function getReviews(productId) {
+  const res = await fetch(`${REVIEWS_BASE}/api/products/${productId}/reviews`)
+  if (!res.ok) throw await reviewError(res)
+  return res.json()
+}
+
+export async function createReview(data) {
+  const res = await fetch(`${REVIEWS_BASE}/api/reviews`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) throw await reviewError(res)
+  return res.json()
+}
+
+export async function updateReview(id, data) {
+  const res = await fetch(`${REVIEWS_BASE}/api/reviews/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) throw await reviewError(res)
+  return res.json()
+}
+
+export async function deleteReview(id) {
+  const res = await fetch(`${REVIEWS_BASE}/api/reviews/${id}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw await reviewError(res)
 }
 
 export const api = {
@@ -49,4 +98,10 @@ export const api = {
 
   // GET /api/hello/{name} (Exercițiul 5)
   getHello: (name) => request(`/api/hello/${name}`),
+
+  // Recenzii (Laboratorul 09)
+  getReviews,
+  createReview,
+  updateReview,
+  deleteReview,
 }
