@@ -4,7 +4,7 @@
         "Read more about it at https:\/\/getcomposer.org\/doc\/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f0ec32cc60f2aa0d3ca5f33c7fde2fa3",
+    "content-hash": "2eaf1224e6c1842ea84424e55c2ff83c",
     "packages": [
         {
             "name": "doctrine\/collections",
@@ -3911,6 +3911,103 @@
             "time": "2026-09-28T19:13:15+00:00"
         },
         {
+            "name": "symfony\/validator",
+            "version": "v8.1.13",
+            "source": {
+                "type": "git",
+                "url": "https:\/\/github.com\/symfony\/validator.git",
+                "reference": "97b6f185ada4de7f8da1e03b9bb2a3aa69e2dedf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/validator\/zipball\/97b6f185ada4de7f8da1e03b9bb2a3aa69e2dedf",
+                "reference": "97b6f185ada4de7f8da1e03b9bb2a3aa69e2dedf",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1",
+                "symfony\/deprecation-contracts": "^2.5|^3",
+                "symfony\/polyfill-ctype": "^1.8",
+                "symfony\/polyfill-mbstring": "^1.0",
+                "symfony\/translation-contracts": "^2.5|^3"
+            },
+            "conflict": {
+                "doctrine\/lexer": "<1.1",
+                "symfony\/doctrine-bridge": "<7.4",
+                "symfony\/expression-language": "<7.4"
+            },
+            "require-dev": {
+                "egulias\/email-validator": "^2.1.10|^3|^4",
+                "symfony\/cache": "^7.4|^8.0",
+                "symfony\/clock": "^7.4|^8.0",
+                "symfony\/config": "^7.4|^8.0",
+                "symfony\/console": "^7.4|^8.0",
+                "symfony\/dependency-injection": "^7.4|^8.0",
+                "symfony\/expression-language": "^7.4|^8.0",
+                "symfony\/finder": "^7.4|^8.0",
+                "symfony\/http-client": "^7.4|^8.0",
+                "symfony\/http-foundation": "^7.4|^8.0",
+                "symfony\/http-kernel": "^7.4|^8.0",
+                "symfony\/intl": "^7.4|^8.0",
+                "symfony\/mime": "^7.4|^8.0",
+                "symfony\/process": "^7.4|^8.0",
+                "symfony\/property-access": "^7.4|^8.0",
+                "symfony\/property-info": "^7.4|^8.0",
+                "symfony\/string": "^7.4|^8.0",
+                "symfony\/translation": "^7.4|^8.0",
+                "symfony\/type-info": "^7.4|^8.0",
+                "symfony\/yaml": "^7.4|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Validator\\": ""
+                },
+                "exclude-from-classmap": [
+                    "\/Tests\/",
+                    "\/Resources\/bin\/"
+                ]
+            },
+            "notification-url": "https:\/\/packagist.org\/downloads\/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https:\/\/symfony.com\/contributors"
+                }
+            ],
+            "description": "Provides tools to validate values",
+            "homepage": "https:\/\/symfony.com",
+            "support": {
+                "source": "https:\/\/github.com\/symfony\/validator\/tree\/v8.1.13"
+            },
+            "funding": [
+                {
+                    "url": "https:\/\/symfony.com\/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https:\/\/github.com\/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https:\/\/github.com\/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https:\/\/tidelift.com\/funding\/github\/packagist\/symfony\/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-25T12:51:26+00:00"
+        },
+        {
             "name": "symfony\/var-dumper",
             "version": "v8.1.7",
             "source": {
@@ -4554,5 +4651,5 @@
         "ext-iconv": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
