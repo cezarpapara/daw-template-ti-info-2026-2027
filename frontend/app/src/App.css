@@ -168,16 +168,25 @@ button {
   margin-bottom: 1rem;
   max-width: 480px;
 }
-.form-error { 
-  color: #b42318; 
-  margin: 0; 
-  font-size: 0.9rem; 
+
+.form-error,
+.error {
+  color: #b42318;
+  margin: 0;
+  font-size: 0.9rem;
 }
-.form-success { 
-  color: #2e7d32; 
-  font-weight: bold; 
+
+.form-success,
+.success {
+  color: #2e7d32;
+  font-weight: bold;
 }
-button:disabled { 
-  opacity: 0.5; 
-  cursor: not-allowed; 
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[aria-invalid="true"] {
+  border: 1px solid #b91c1c;
 }
