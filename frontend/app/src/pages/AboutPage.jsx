@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { api } from '../api.js'
 import Card from '../components/Card.jsx'
 import PageTitle from '../components/PageTitle.jsx'
 
@@ -37,6 +38,13 @@ const sections = [
 
 export default function AboutPage() {
   const [count, setCount] = useState(0)
+  const [hello, setHello] = useState('')
+
+  useEffect(() => {
+    api.getHello('Alessandro')
+      .then((data) => setHello(data.message))
+      .catch((err) => setHello(`Backend-ul nu a răspuns: ${err.message}`))
+  }, [])
 
   return (
     <section>
@@ -44,6 +52,7 @@ export default function AboutPage() {
         title="Despre proiect"
         subtitle="Aplicație realizată la laboratorul de PW/DAW, 2026–2027."
       />
+      {hello && <p className="hello-message">{hello}</p>}
       <p>Proiectul are {sections.length} părți principale:</p>
       <div className="info-card-grid">
         {sections.map((section) => (

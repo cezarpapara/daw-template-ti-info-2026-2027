@@ -208,3 +208,97 @@ button:disabled {
   gap: 8px;
   margin: 1rem 0;
 }
+
+/* Laboratorul 06: mesajul de la /api/hello */
+.hello-message {
+  font-weight: 600;
+  color: #2f5fd0;
+}
+
+/* Laboratoarele 09-10: recenzii */
+.reviews {
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin: 16px 0;
+}
+
+.reviews h2 {
+  margin-top: 0;
+}
+
+.reviews-average {
+  font-weight: 600;
+  color: #1f2933;
+}
+
+.review-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.review-list li {
+  border-bottom: 1px solid #e4e7eb;
+  padding: 12px 0;
+}
+
+.review-list li p {
+  margin: 6px 0;
+}
+
+.review-list small {
+  color: #52606d;
+}
+
+.stars {
+  color: #b7791f;
+  letter-spacing: 1px;
+}
+
+.review-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.review-actions button {
+  padding: 4px 10px;
+  font-size: 0.9rem;
+}
+
+.button-secondary {
+  background: #52606d;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+}
+
+.review-form h3 {
+  margin: 0;
+}
+
+.review-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-form .review-actions button {
+  padding: 8px 16px;
+  font-size: 1rem;
+}
+
+.error {
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+[aria-invalid='true'] {
+  border: 2px solid #e12d39;
+}
