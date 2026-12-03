@@ -7,6 +7,7 @@ export default function ReviewSection({ productId }) {
  const [error, setError] = useState('');
  const [form, setForm] = useState(EMPTY_FORM);
  const [saving, setSaving] = useState(false);
+ const [fieldErrors, setFieldErrors] = useState({});
  // Se execută la afișare și ori de câte ori se schimbă productId.
  useEffect(() => {
  setLoading(true);
@@ -23,6 +24,7 @@ export default function ReviewSection({ productId }) {
  e.preventDefault();
  setSaving(true);
  setError('');
+ setFieldErrors(err.fields || {});
  try {
  const created = await createReview({
  author: form.author,
