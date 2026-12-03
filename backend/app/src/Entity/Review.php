@@ -16,22 +16,20 @@ class Review
 
     #[ORM\Column(length: 100)]
     private ?string $author = null;
-
-    #[ORM\Column(length: 100, nullable: true)]
-    private ?string $title = null;
-
     #[ORM\Column]
     private ?int $rating = null;
-
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
-
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
-
-    #[ORM\ManyToOne(inversedBy: 'reviews')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Product $product = null;
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int
     {
@@ -43,35 +41,9 @@ class Review
         return $this->author;
     }
 
-    public function setAuthor(string $author): static
-    {
-        $this->author = $author;
-
-        return $this;
-    }
-
-    public function getTitle(): ?string
-    {
-        return $this->title;
-    }
-
-    public function setTitle(string $title): static
-    {
-        $this->title = $title;
-
-        return $this;
-    }
-
     public function getRating(): ?int
     {
         return $this->rating;
-    }
-
-    public function setRating(int $rating): static
-    {
-        $this->rating = $rating;
-
-        return $this;
     }
 
     public function getComment(): ?string
@@ -79,23 +51,9 @@ class Review
         return $this->comment;
     }
 
-    public function setComment(?string $comment): static
-    {
-        $this->comment = $comment;
-
-        return $this;
-    }
-
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
     }
 
     public function getProduct(): ?Product
@@ -103,10 +61,40 @@ class Review
         return $this->product;
     }
 
+    public function setAuthor(string $author): static
+    {
+        $this->author = $author;
+        return $this;
+    }
+
+    public function setRating(int $rating): static
+    {
+        $this->rating = $rating;
+        return $this;
+    }
+
+    public function setComment(?string $comment): static
+    {
+        $this->comment = $comment;
+        return $this;
+    }
+
     public function setProduct(?Product $product): static
     {
         $this->product = $product;
-
         return $this;
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'author' => $this->author,
+            'rating' => $this->rating,
+            'comment' => $this->comment,
+            'createdAt' => $this->createdAt?->format('Y-m-d H:i'),
+            'productId' => $this->product?->getId(),
+            'productName' => $this->product?->getName(),
+        ];
     }
 }
