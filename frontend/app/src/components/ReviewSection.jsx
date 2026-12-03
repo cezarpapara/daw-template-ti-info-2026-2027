@@ -129,7 +129,7 @@ export default function ReviewSection({ productId }) {
 
   return (
     <section className="card reviews">
-      <h2>Recenzii ({reviews.length})</h2>
+      <h2>Părerile clienților ({reviews.length})</h2>
 
       {loading && <p role="status">Se încarcă recenziile…</p>}
       {loadError && <p className="status status-error" role="alert">{loadError}</p>}
