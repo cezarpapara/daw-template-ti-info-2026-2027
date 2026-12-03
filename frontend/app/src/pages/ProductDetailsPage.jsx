@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import ReviewSection from '../components/ReviewSection';
 import { api } from '../api.js'
 
 // Pagina de detalii pentru un produs: /produse/:id
@@ -28,6 +29,7 @@ function ProductDetailsPage() {
           <p><strong>Pret:</strong> {product.price} lei</p>
           <p><strong>Descriere:</strong> {product.description || '-'}</p>
           <p className="muted">Date primite de la <code>GET {api.url}/api/products/{product.id}</code></p>
+          <ReviewSection productId={id} />
         </section>
       )}
     </>
