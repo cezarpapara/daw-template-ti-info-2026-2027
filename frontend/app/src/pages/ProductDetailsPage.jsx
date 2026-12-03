@@ -21,12 +21,40 @@ export default function ProductDetailsPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <p>Se încarcă produsul...</p>;
-  if (error) return <p className="error">{error}</p>;
-  if (!product) return <p>Produsul nu a fost găsit.</p>;
+  const pageTitle = product?.name
+    ? `${product.name} — Magazinul nostru`
+    : 'Detalii produs — Magazinul nostru';
+
+  if (loading) {
+    return (
+      <>
+        <title>{pageTitle}</title>
+        <p>Se încarcă produsul...</p>
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <title>{pageTitle}</title>
+        <p className="error">{error}</p>
+      </>
+    );
+  }
+
+  if (!product) {
+    return (
+      <>
+        <title>{pageTitle}</title>
+        <p>Produsul nu a fost găsit.</p>
+      </>
+    );
+  }
 
   return (
     <div className="product-details">
+      <title>{pageTitle}</title>
       <h1>{product.name}</h1>
       {product.description && <p>{product.description}</p>}
       {product.price !== undefined && <p>Preț: {product.price}</p>}

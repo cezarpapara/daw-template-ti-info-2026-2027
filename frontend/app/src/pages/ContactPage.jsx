@@ -44,56 +44,62 @@ export default function ContactPage() {
   }
 
   return (
-    <section>
-      <h1>Contact</h1>
-      {sent && <p className="form-success">Mesajul a fost trimis. Mulțumim!</p>}
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="form-field">
-          <label htmlFor="name">Nume</label>
-          <input
-            id="name"
-            name="name"
-            value={values.name}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.name && errors.name && (
-            <p className="form-error">{errors.name}</p>
-          )}
-        </div>
+    <>
+      <title>Contact — Magazinul nostru</title>
+      <section>
+        <h1>Contact</h1>
+        {sent && <p className="form-success">Mesajul a fost trimis. Mulțumim!</p>}
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="form-field">
+            <label htmlFor="name">Nume</label>
+            <input
+              id="name"
+              name="name"
+              value={values.name}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              aria-invalid={Boolean(touched.name && errors.name)}
+            />
+            {touched.name && errors.name && (
+              <p className="form-error">{errors.name}</p>
+            )}
+          </div>
 
-        <div className="form-field">
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={values.email}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.email && errors.email && (
-            <p className="form-error">{errors.email}</p>
-          )}
-        </div>
+          <div className="form-field">
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={values.email}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              aria-invalid={Boolean(touched.email && errors.email)}
+            />
+            {touched.email && errors.email && (
+              <p className="form-error">{errors.email}</p>
+            )}
+          </div>
 
-        <div className="form-field">
-          <label htmlFor="message">Mesaj</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="5"
-            value={values.message}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.message && errors.message && (
-            <p className="form-error">{errors.message}</p>
-          )}
-        </div>
+          <div className="form-field">
+            <label htmlFor="message">Mesaj</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              value={values.message}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              aria-invalid={Boolean(touched.message && errors.message)}
+            />
+            {touched.message && errors.message && (
+              <p className="form-error">{errors.message}</p>
+            )}
+          </div>
 
-        <button type="submit" disabled={!isValid}>Trimite</button>
-      </form>
-    </section>
+          <button type="submit" disabled={!isValid}>Trimite</button>
+        </form>
+      </section>
+    </>
   );
 }

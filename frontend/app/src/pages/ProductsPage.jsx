@@ -1,71 +1,70 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { api } from '../api.js'
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { api } from '../api.js';
 
-const emptyForm = { name: '', description: '', price: '', categoryId: '' }
+const emptyForm = { name: '', description: '', price: '', categoryId: '' };
 
 // Pagina Produse: lista produselor, adaugare, stergere si cautare
 function ProductsPage() {
-  const [products, setProducts] = useState([])
-  const [categories, setCategories] = useState([])
-  const [form, setForm] = useState(emptyForm)
-  const [error, setError] = useState(null)
-  const [search, setSearch] = useState('')
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
 
-  const term = search.trim().toLowerCase()
+  const term = search.trim().toLowerCase();
   const visibleProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(term)
-  )
+    (product.name || '').toLowerCase().includes(term)
+  );
 
   function loadProducts() {
-    api.getProducts()
-      .then((data) => setProducts(data))
-      .catch((err) => setError(err.message))
+    api
+      .getProducts()
+      .then((data) => setProducts(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err.message));
   }
 
   useEffect(() => {
-    loadProducts()
-    // categoriile sunt necesare pentru lista de selectie din formular
-    api.getCategories()
-      .then((data) => setCategories(data))
-      .catch((err) => setError(err.message))
-  }, [])
+    loadProducts();
+    api
+      .getCategories()
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch((err) => setError(err.message));
+  }, []);
 
-  // Actualizeaza campul modificat din formular
   function handleChange(event) {
-    setForm({ ...form, [event.target.name]: event.target.value })
+    setForm({ ...form, [event.target.name]: event.target.value });
   }
 
-  // POST /api/products
   async function handleSubmit(event) {
-    event.preventDefault()
+    event.preventDefault();
     try {
       await api.createProduct({
         name: form.name,
         description: form.description,
         price: form.price,
         categoryId: Number(form.categoryId),
-      })
-      setForm(emptyForm)
-      setError(null)
-      loadProducts()
+      });
+      setForm(emptyForm);
+      setError(null);
+      loadProducts();
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     }
   }
 
-  // DELETE /api/products/{id}
   async function handleDelete(id) {
     try {
-      await api.deleteProduct(id)
-      loadProducts()
+      await api.deleteProduct(id);
+      loadProducts();
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     }
   }
 
   return (
     <>
+      <title>Produse — Magazinul nostru</title>
       <h1>Produse</h1>
 
       {error && <div className="status status-error">{error}</div>}
@@ -73,24 +72,46 @@ function ProductsPage() {
       <section className="card">
         <h2>Adauga un produs</h2>
         <form onSubmit={handleSubmit} className="form form-grid">
-          <input name="name" value={form.name} onChange={handleChange} placeholder="Nume" required />
+          <input
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            placeholder="Nume"
+            aria-label="Nume produs"
+            required
+          />
           <input
             name="price"
             value={form.price}
             onChange={handleChange}
             placeholder="Pret (ex: 49.99)"
+            aria-label="Preț produs"
             type="number"
             step="0.01"
             min="0"
             required
           />
-          <select name="categoryId" value={form.categoryId} onChange={handleChange} required>
+          <select
+            name="categoryId"
+            value={form.categoryId}
+            onChange={handleChange}
+            aria-label="Categorie"
+            required
+          >
             <option value="">Alege categoria</option>
             {categories.map((category) => (
-              <option key={category.id} value={category.id}>{category.name}</option>
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
             ))}
           </select>
-          <input name="description" value={form.description} onChange={handleChange} placeholder="Descriere (optional)" />
+          <input
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            placeholder="Descriere (optional)"
+            aria-label="Descriere produs"
+          />
           <button type="submit">Adauga</button>
         </form>
       </section>
@@ -98,8 +119,15 @@ function ProductsPage() {
       <section className="card">
         <h2>Lista produselor</h2>
 
-        {/* Zona de căutare și opționale (Ex. 4 & 5) */}
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: '1rem',
+            alignItems: 'center',
+            marginBottom: '1rem',
+            flexWrap: 'wrap',
+          }}
+        >
           <input
             type="search"
             placeholder="Caută după nume..."
@@ -120,7 +148,6 @@ function ProductsPage() {
           )}
         </div>
 
-        {/* Tabelul de produse sau mesajul de negăsire */}
         {visibleProducts.length > 0 ? (
           <table>
             <thead>
@@ -128,17 +155,25 @@ function ProductsPage() {
                 <th>Nume</th>
                 <th>Categorie</th>
                 <th>Pret (lei)</th>
-                <th></th>
+                <th>Acțiuni</th>
               </tr>
             </thead>
             <tbody>
               {visibleProducts.map((product) => (
                 <tr key={product.id}>
-                  <td><Link to={`/produse/${product.id}`}>{product.name}</Link></td>
-                  <td>{product.category.name}</td>
+                  <td>
+                    <Link to={`/produse/${product.id}`}>{product.name}</Link>
+                  </td>
+                  <td>{product.category?.name ?? ''}</td>
                   <td>{product.price}</td>
                   <td>
-                    <button className="button-danger" onClick={() => handleDelete(product.id)}>Sterge</button>
+                    <button
+                      type="button"
+                      className="button-danger"
+                      onClick={() => handleDelete(product.id)}
+                    >
+                      Sterge
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -146,12 +181,14 @@ function ProductsPage() {
           </table>
         ) : (
           <p>
-            {products.length === 0 ? 'Nu exista produse.' : 'Niciun produs nu corespunde căutării.'}
+            {products.length === 0
+              ? 'Nu exista produse.'
+              : 'Niciun produs nu corespunde căutării.'}
           </p>
         )}
       </section>
     </>
-  )
+  );
 }
 
-export default ProductsPage
+export default ProductsPage;

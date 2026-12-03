@@ -10,7 +10,7 @@ function CategoriesPage() {
   // Incarca lista de categorii de la backend
   function loadCategories() {
     api.getCategories()
-      .then((data) => setCategories(data))
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
       .catch((err) => setError(err.message))
   }
 
@@ -33,6 +33,7 @@ function CategoriesPage() {
 
   return (
     <>
+      <title>Categorii — Magazinul nostru</title>
       <h1>Categorii</h1>
 
       {error && <div className="status status-error">{error}</div>}
@@ -44,6 +45,7 @@ function CategoriesPage() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Numele categoriei"
+            aria-label="Numele categoriei"
             required
           />
           <button type="submit">Adauga</button>

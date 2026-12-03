@@ -24,7 +24,9 @@ class CategoryController extends AbstractController
     {
         $categories = $categoryRepository->findBy([], ['name' => 'ASC']);
 
-        return $this->json(array_map(fn (Category $category) => $category->toArray(), $categories));
+        return $this->json(
+            array_map(fn (Category $category) => $category->toArray(), $categories)
+        );
     }
 
     // POST /api/categories -> adauga o categorie noua
@@ -40,18 +42,37 @@ class CategoryController extends AbstractController
     #[OA\Response(response: 400, description: 'Date invalide')]
     public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
-        $data = json_decode($request->getContent(), true) ?? [];
-        $name = trim($data['name'] ?? '');
+        $rawContent = $request->getContent();
+        $data = $rawContent !== '' ? json_decode($rawContent, true) : [];
 
+        if (!is_array($data)) {
+            return $this->json(
+                ['error' => 'Corpul cererii trebuie sa fie un JSON valid.'],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
+
+        $rawName = $data['name'] ?? null;
+        if (!is_string($rawName) && !is_int($rawName) && !is_float($rawName)) {
+            return $this->json(
+                ['error' => 'Numele categoriei este obligatoriu.'],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
+
+        $name = trim((string) $rawName);
         if ($name === '') {
-            return $this->json(['error' => 'Numele categoriei este obligatoriu.'], Response::HTTP_BAD_REQUEST);
+            return $this->json(
+                ['error' => 'Numele categoriei este obligatoriu.'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $category = new Category();
         $category->setName($name);
 
-        $entityManager->persist($category); // pregateste salvarea
-        $entityManager->flush();            // executa INSERT in baza de date
+        $entityManager->persist($category);
+        $entityManager->flush();
 
         return $this->json($category->toArray(), Response::HTTP_CREATED);
     }
