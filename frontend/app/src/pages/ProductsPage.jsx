@@ -68,6 +68,7 @@ function ProductsPage() {
 
   return (
     <>
+      <title>Produse – Magazin PW/DAW</title>
       <h1>Produse</h1>
 
       {error && <div className="status status-error">{error}</div>}
@@ -104,7 +105,7 @@ function ProductsPage() {
         <input
             type="search"
             placeholder="Caută după nume..."
-            aria-label="Caută produse"
+            aria-label="Caută produs după nume"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             style={{ marginBottom: '1rem', width: '100%', maxWidth: '400px', padding: '0.5rem' }} 

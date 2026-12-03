@@ -15,11 +15,18 @@ function ProductDetailsPage() {
       .catch((err) => setError(err.message))
   }, [id])
 
+  useEffect(() => {
+    if (product) {
+      document.title = `${product.name} – Magazin PW/DAW`
+    }
+  }, [product])
+
   if (error) return <div className="status status-error">{error}</div>
   if (!product) return <p>Se incarca...</p>
 
   return (
     <>
+      <title>{product.name} – Magazin PW/DAW</title>
       <Link to="/produse">← Inapoi la produse</Link>
 
       <section className="card">
