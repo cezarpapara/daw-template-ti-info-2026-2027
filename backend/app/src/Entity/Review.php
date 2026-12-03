@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\ReviewRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
 class Review
@@ -13,16 +14,24 @@ class Review
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[Assert\NotBlank(message: 'Autorul este obligatoriu.')]
+    #[Assert\Length(max: 100, maxMessage: 'Cel mult {{ limit }} caractere.')]
     #[ORM\Column(length: 100)]
     private ?string $author = null;
+    #[Assert\Range(notInRangeMessage: 'Nota trebuie să fie între {{ min }} și {{ max }}.', min: 1,
+        max: 5)]
     #[ORM\Column]
     private ?int $rating = null;
+    #[Assert\Length(max: 1000,
+        maxMessage: 'Comentariul are cel mult {{ limit }} caractere.')]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[Assert\NotNull(message: 'Produsul indicat nu există.')]
     private ?Product $product = null;
 
     public function __construct()
