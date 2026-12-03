@@ -54,6 +54,7 @@ final class ReviewController extends AbstractController
         }
         $items = $this->reviews->findBy(['product' => $product], ['createdAt' => 'DESC']);
         return $this->json(array_map(fn (Review $r) => $r->toArray(), $items));
+
     }
 
     #[Route('/api/reviews', methods: ['POST'])]
