@@ -136,3 +136,7 @@ button {
   padding: 4px 10px;
   font-size: 0.9rem;
 }
+
+.reviews [aria-invalid="true"] {
+  border: 2px solid #b42318;
+}
