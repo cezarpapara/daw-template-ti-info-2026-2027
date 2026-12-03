@@ -1,78 +1,57 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
     ...options,
-  })
+  });
 
-  if (response.status === 204) {
-    return null
+  const text = await res.text();
+  let data = null;
+
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
   }
 
-  const data = await response.json()
-  if (!response.ok) {
-    throw new Error(data.error ?? `Eroare ${response.status}`)
+  if (!res.ok) {
+    const err = new Error(
+      data?.error || data?.message || `Eroare HTTP ${res.status}`
+    );
+    err.status = res.status;
+    err.fields = data?.fields || {};
+    throw err;
   }
-  return data
+
+  return data;
 }
 
-export const api = {
-  url: API_URL,
-  getHealth: () => request('/api/health'),
-  getCategories: () => request('/api/categories'),
-  createCategory: (category) =>
-    request('/api/categories', { method: 'POST', body: JSON.stringify(category) }),
-  getProducts: () => request('/api/products'),
-  getProduct: (id) => request(`/api/products/${id}`),
-  createProduct: (product) =>
-    request('/api/products', { method: 'POST', body: JSON.stringify(product) }),
-  deleteProduct: (id) => request(`/api/products/${id}`, { method: 'DELETE' }),
+export function getReviews(productId) {
+  return request(`/api/products/${encodeURIComponent(productId)}/reviews`);
 }
 
-const REVIEWS_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080')
-  .replace(/\/+$/, '')
-  .replace(/\/api$/, '')
-
-async function reviewError(res) {
-  const body = await res.json().catch(() => ({}))
-  const fields = body.errors || {}
-  const message =
-    Object.values(fields).join(' ')
-    || body.error || `Eroare ${res.status}`
-  const error = new Error(message)
-  error.fields = fields
-  return error
-}
-
-export async function getReviews(productId) {
-  const res = await fetch(`${REVIEWS_BASE}/api/products/${productId}/reviews`)
-  if (!res.ok) throw await reviewError(res)
-  return res.json()
-}
-
-export async function createReview(data) {
-  const res = await fetch(`${REVIEWS_BASE}/api/reviews`, {
+export function createReview(payload) {
+  return request('/api/reviews', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) throw await reviewError(res)
-  return res.json()
+    body: JSON.stringify(payload),
+  });
 }
 
-export async function updateReview(id, data) {
-  const res = await fetch(`${REVIEWS_BASE}/api/reviews/${id}`, {
+export function updateReview(id, payload) {
+  return request(`/api/reviews/${encodeURIComponent(id)}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) throw await reviewError(res)
-  return res.json()
+    body: JSON.stringify(payload),
+  });
 }
 
-export async function deleteReview(id) {
-  const url = `${REVIEWS_BASE}/api/reviews/${id}`
-  const res = await fetch(url, { method: 'DELETE' })
-  if (!res.ok) throw await reviewError(res)
+export function deleteReview(id) {
+  return request(`/api/reviews/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
 }
