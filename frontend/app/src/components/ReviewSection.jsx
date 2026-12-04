@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { getReviews, createReview, deleteReview } from '../api';
  
 const EMPTY_FORM = { author: '', rating: '5', comment: '' };
+
 export default function ReviewSection({ productId }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+
   // Se execută la afișare și ori de câte ori se schimbă productId.
   useEffect(() => {
     setLoading(true);
@@ -17,13 +20,16 @@ export default function ReviewSection({ productId }) {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [productId]);
+
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
     setError('');
+    setFieldErrors({});
     try {
       const created = await createReview({
         author: form.author,
@@ -35,10 +41,12 @@ export default function ReviewSection({ productId }) {
       setForm(EMPTY_FORM);
     } catch (err) {
       setError(err.message);
+      setFieldErrors(err.fields || {});
     } finally {
       setSaving(false);
     }
   }
+
   async function handleDelete(id) {
     if (!window.confirm('Sigur ștergeți această recenzie?')) return;
     try {
@@ -48,7 +56,8 @@ export default function ReviewSection({ productId }) {
       setError(err.message);
     }
   }
-   return (
+
+  return (
     <section className="reviews">
       <h2>Recenzii ({reviews.length})</h2>
       {loading && <p>Se încarcă recenziile...</p>}
@@ -68,23 +77,26 @@ export default function ReviewSection({ productId }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <h3>Adăugați o recenzie</h3>
         <label>
           Numele vostru
           <input name="author" value={form.author} onChange={handleChange}
             required />
+          {fieldErrors.author && <span className="error">{fieldErrors.author}</span>}
         </label>
         <label>
           Nota
           <select name="rating" value={form.rating} onChange={handleChange}>
             {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
+          {fieldErrors.rating && <span className="error">{fieldErrors.rating}</span>}
         </label>
         <label>
           Comentariu (opțional)
           <textarea name="comment" value={form.comment} onChange={handleChange}
             rows={3} />
+          {fieldErrors.comment && <span className="error">{fieldErrors.comment}</span>}
         </label>
         <button type="submit" disabled={saving}>
           {saving ? 'Se trimite...' : 'Trimite recenzia'}
