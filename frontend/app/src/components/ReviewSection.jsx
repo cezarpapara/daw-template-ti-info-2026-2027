@@ -7,10 +7,9 @@ export default function ReviewSection({ productId }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  
-  // Exercițiul 2: Stare pentru mesajul de succes
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
@@ -30,6 +29,7 @@ export default function ReviewSection({ productId }) {
     e.preventDefault();
     setSaving(true);
     setError('');
+    setFieldErrors({});
     try {
       const created = await createReview({
         author: form.author,
@@ -37,15 +37,13 @@ export default function ReviewSection({ productId }) {
         comment: form.comment,
         productId: Number(productId),
       });
-      setReviews((list) => [created, ...list]); // recenzia nouă apare prima
+      setReviews((list) => [created, ...list]);
       setForm(EMPTY_FORM);
-      
-      // Exercițiul 2: Afișare mesaj 3 secunde
       setSuccessMsg('Mulțumim pentru recenzie!');
       setTimeout(() => setSuccessMsg(''), 3000);
-      
     } catch (err) {
       setError(err.message);
+      setFieldErrors(err.fields || {});
     } finally {
       setSaving(false);
     }
@@ -61,7 +59,6 @@ export default function ReviewSection({ productId }) {
     }
   }
 
-  // Exercițiul 1: Calculul notei medii
   const getAverageRating = () => {
     if (reviews.length === 0) return 0;
     const sum = reviews.reduce((acc, curr) => acc + curr.rating, 0);
@@ -71,14 +68,12 @@ export default function ReviewSection({ productId }) {
   return (
     <section className="reviews" style={{ marginTop: '2rem', borderTop: '1px solid #ccc', paddingTop: '1rem' }}>
       <h2>Recenzii ({reviews.length})</h2>
-      
-      {/* Exercițiul 1: Afișarea mediei */}
       {reviews.length > 0 && <p><strong>Nota medie:</strong> {getAverageRating()} din 5</p>}
-      
+
       {loading && <p>Se încarcă recenziile...</p>}
-      {error && <p className="error" style={{ color: 'red' }}>{error}</p>}
+      {error && <p className="error" style={{ color: '#b42318' }}>{error}</p>}
       {!loading && reviews.length === 0 && <p>Nu există încă recenzii.</p>}
-      
+
       <ul className="review-list" style={{ listStyle: 'none', padding: 0 }}>
         {reviews.map((r) => (
           <li key={r.id} style={{ marginBottom: '1rem', borderBottom: '1px dotted #aaa', paddingBottom: '0.5rem' }}>
@@ -88,34 +83,70 @@ export default function ReviewSection({ productId }) {
             </span>
             <small style={{ marginLeft: '1rem', color: '#666' }}>{r.createdAt}</small>
             {r.comment && <p style={{ margin: '0.5rem 0' }}>{r.comment}</p>}
-            <button type="button" onClick={() => handleDelete(r.id)} style={{ cursor: 'pointer', background: '#fee', border: '1px solid #f99', borderRadius: '4px', padding: '0.2rem 0.5rem' }}>
+            <button
+              type="button"
+              onClick={() => handleDelete(r.id)}
+              style={{ cursor: 'pointer', background: '#fee', border: '1px solid #f99', borderRadius: '4px', padding: '0.2rem 0.5rem' }}
+            >
               Șterge
             </button>
           </li>
         ))}
       </ul>
-      
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxWidth: '400px', background: '#f9f9f9', padding: '1rem', borderRadius: '8px' }}>
+
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxWidth: '400px', background: '#f9f9f9', padding: '1rem', borderRadius: '8px' }}
+      >
         <h3>Adăugați o recenzie</h3>
-        
-        {/* Exercițiul 2: Mesajul de succes */}
         {successMsg && <p style={{ color: 'green', fontWeight: 'bold' }}>{successMsg}</p>}
-        
+
         <label style={{ display: 'flex', flexDirection: 'column' }}>
           Numele vostru
-          <input name="author" value={form.author} onChange={handleChange} required style={{ padding: '0.4rem' }} />
+          <input
+            name="author"
+            value={form.author}
+            onChange={handleChange}
+            aria-invalid={!!fieldErrors.author}
+            required
+            style={{ padding: '0.4rem' }}
+          />
+          {fieldErrors.author && <span className="error" style={{ color: '#b42318', fontSize: '0.9rem' }}>{fieldErrors.author}</span>}
         </label>
+
         <label style={{ display: 'flex', flexDirection: 'column' }}>
           Nota
-          <select name="rating" value={form.rating} onChange={handleChange} style={{ padding: '0.4rem' }}>
+          <select
+            name="rating"
+            value={form.rating}
+            onChange={handleChange}
+            aria-invalid={!!fieldErrors.rating}
+            style={{ padding: '0.4rem' }}
+          >
             {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
+          {fieldErrors.rating && <span className="error" style={{ color: '#b42318', fontSize: '0.9rem' }}>{fieldErrors.rating}</span>}
         </label>
+
         <label style={{ display: 'flex', flexDirection: 'column' }}>
           Comentariu (opțional)
-          <textarea name="comment" value={form.comment} onChange={handleChange} rows={3} style={{ padding: '0.4rem' }} />
+          <textarea
+            name="comment"
+            value={form.comment}
+            onChange={handleChange}
+            aria-invalid={!!fieldErrors.comment}
+            rows={3}
+            style={{ padding: '0.4rem' }}
+          />
+          {fieldErrors.comment && <span className="error" style={{ color: '#b42318', fontSize: '0.9rem' }}>{fieldErrors.comment}</span>}
         </label>
-        <button type="submit" disabled={saving} style={{ padding: '0.6rem', marginTop: '0.5rem', cursor: 'pointer', background: '#1f3a73', color: 'white', border: 'none', borderRadius: '4px' }}>
+
+        <button
+          type="submit"
+          disabled={saving}
+          style={{ padding: '0.6rem', marginTop: '0.5rem', cursor: 'pointer', background: '#1f3a73', color: 'white', border: 'none', borderRadius: '4px' }}
+        >
           {saving ? 'Se trimite...' : 'Trimite recenzia'}
         </button>
       </form>

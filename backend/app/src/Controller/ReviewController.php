@@ -13,16 +13,23 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[OA\Tag(name: 'Reviews')]
 final class ReviewController extends AbstractController
 {
-    private const EXAMPLE = ['author' => 'Ana Popescu', 'rating' => 5, 'comment' => 'Recomand!', 'productId' => 1];
+    private const EXAMPLE = [
+        'author' => 'Ana Popescu',
+        'rating' => 5,
+        'comment' => 'Recomand!',
+        'productId' => 1,
+    ];
 
     public function __construct(
         private EntityManagerInterface $em,
         private ReviewRepository $reviews,
         private ProductRepository $products,
+        private ValidatorInterface $validator,
     ) {
     }
 
@@ -54,7 +61,6 @@ final class ReviewController extends AbstractController
         return $this->json(array_map(fn (Review $r) => $r->toArray(), $items));
     }
 
-    // Exercițiul 2: Adăugarea rutei GET /api/products/{id}/rating care calculează media notelor
     #[Route('/api/products/{id<\d+>}/rating', methods: ['GET'])]
     public function getRatingForProduct(int $id): JsonResponse
     {
@@ -114,25 +120,6 @@ final class ReviewController extends AbstractController
         return $this->json($review->toArray());
     }
 
-    // Exercițiul 3 (Opțional): PATCH /api/reviews/{id} pentru modificări parțiale
-    #[Route('/api/reviews/{id<\d+>}', methods: ['PATCH'])]
-    #[OA\RequestBody(content: new OA\JsonContent(example: ['rating' => 3]))]
-    public function patch(int $id, Request $request): JsonResponse
-    {
-        $review = $this->reviews->find($id);
-        if (!$review) {
-            return $this->json(['error' => 'Recenzia nu există.'], 404);
-        }
-
-        $errors = $this->fill($review, $request, true); // Trimitem flag-ul $isPatch = true
-        if ($errors) {
-            return $this->json(['errors' => $errors], 400);
-        }
-
-        $this->em->flush();
-        return $this->json($review->toArray());
-    }
-
     #[Route('/api/reviews/{id<\d+>}', methods: ['DELETE'])]
     public function delete(int $id): Response
     {
@@ -147,8 +134,8 @@ final class ReviewController extends AbstractController
         return new Response(null, 204);
     }
 
-    // Am adăugat $isPatch pentru a trata Exercițiul 3 (PATCH = nu e nevoie să trimitem toate field-urile)
-    private function fill(Review $review, Request $request, bool $isPatch = false): array
+    // Completează recenzia din JSON și o validează; întoarce erorile (câmp => mesaj).
+    private function fill(Review $review, Request $request): array
     {
         try {
             $data = $request->toArray();
@@ -156,42 +143,18 @@ final class ReviewController extends AbstractController
             return ['body' => 'Corpul cererii trebuie să fie un obiect JSON valid.'];
         }
 
+        $author = is_string($data['author'] ?? null) ? trim($data['author']) : '';
+        $comment = is_string($data['comment'] ?? null) ? trim($data['comment']) : '';
+        $rating = is_int($data['rating'] ?? null) ? $data['rating'] : 0;
+
+        $review->setAuthor($author)
+            ->setRating($rating)
+            ->setComment($comment === '' ? null : $comment)
+            ->setProduct($this->products->find((int) ($data['productId'] ?? 0)));
+
         $errors = [];
-
-        // Dacă nu e PATCH sau dacă e PATCH dar câmpul este prezent, validăm și populăm Author
-        if (!$isPatch || array_key_exists('author', $data)) {
-            $author = is_string($data['author'] ?? null) ? trim($data['author']) : '';
-            if ($author === '' || mb_strlen($author) > 100) {
-                $errors['author'] = 'Autorul este obligatoriu (cel mult 100 de caractere).';
-            } else {
-                $review->setAuthor($author);
-            }
-        }
-
-        // Rating
-        if (!$isPatch || array_key_exists('rating', $data)) {
-            $rating = $data['rating'] ?? null;
-            if (!is_int($rating) || $rating < 1 || $rating > 5) {
-                $errors['rating'] = 'Nota trebuie să fie un număr întreg între 1 și 5.';
-            } else {
-                $review->setRating($rating);
-            }
-        }
-
-        // ProductId
-        if (!$isPatch || array_key_exists('productId', $data)) {
-            $product = $this->products->find((int) ($data['productId'] ?? 0));
-            if (!$product) {
-                $errors['productId'] = 'Produsul indicat nu există.';
-            } else {
-                $review->setProduct($product);
-            }
-        }
-
-        // Comment
-        if (!$isPatch || array_key_exists('comment', $data)) {
-            $comment = is_string($data['comment'] ?? null) ? trim($data['comment']) : '';
-            $review->setComment($comment === '' ? null : $comment);
+        foreach ($this->validator->validate($review) as $violation) {
+            $errors[$violation->getPropertyPath()] = $violation->getMessage();
         }
 
         return $errors;
