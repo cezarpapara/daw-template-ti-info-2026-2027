@@ -49,7 +49,9 @@ export default function ContactPage() {
   }
 
   return (
+    
     <section>
+      <title>Contact - PW/DAW</title>
       <h1>Contact</h1>
       {sent && <p className="form-success">Mesajul a fost trimis. Mulțumim!</p>}
       <form onSubmit={handleSubmit} noValidate>

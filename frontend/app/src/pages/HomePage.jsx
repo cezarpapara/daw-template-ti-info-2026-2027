@@ -14,10 +14,12 @@ function HomePage() {
 
   return (
     <>
+    <title>Acasa - PW/DAW</title>
       <h1>Aplicatie PW / DAW</h1>
       <p className="subtitle">Frontend React conectat la un backend Symfony</p>
 
       <section className="card">
+        <title>Acasa - PW/DAW</title>
         <h2>Starea backend-ului</h2>
         <p>Cerere: <code>GET {api.url}/api/health</code></p>
 

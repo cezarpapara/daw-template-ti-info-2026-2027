@@ -62,11 +62,13 @@ function ProductsPage() {
 
   return (
     <>
+    
       <h1>Produse</h1>
 
       {error && <div className="status status-error">{error}</div>}
 
       <section className="card">
+        <title>Produse - PW/DAW</title>
         <h2>Adauga un produs</h2>
         <form onSubmit={handleSubmit} className="form form-grid">
           <input name="name" value={form.name} onChange={handleChange} placeholder="Nume" required />

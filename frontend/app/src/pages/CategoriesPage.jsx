@@ -33,11 +33,13 @@ function CategoriesPage() {
 
   return (
     <>
+
       <h1>Categorii</h1>
 
       {error && <div className="status status-error">{error}</div>}
 
       <section className="card">
+            <title>Categorii - PW/DAW</title>
         <h2>Adauga o categorie</h2>
         <form onSubmit={handleSubmit} className="form">
           <input

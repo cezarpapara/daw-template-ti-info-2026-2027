@@ -17,6 +17,7 @@ function ProductDetailsPage() {
 
   return (
     <>
+    
       <p><Link to="/produse">&larr; Inapoi la produse</Link></p>
 
       {error && <div className="status status-error">{error}</div>}
@@ -24,6 +25,7 @@ function ProductDetailsPage() {
 
       {product && (
         <section className="card">
+<title>Detalii produs - PW/DAW</title>
           <h1>{product.name}</h1>
           <p><strong>Categorie:</strong> {product.category.name}</p>
           <p><strong>Pret:</strong> {product.price} lei</p>

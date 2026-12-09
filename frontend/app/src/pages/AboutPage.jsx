@@ -10,7 +10,9 @@ const sections = [
 
 export default function AboutPage() {
     return (
+       
         <section>
+             <title>Despre - PW/DAW</title>
             {/* Exercițiul 3: Folosirea componentei PageTitle */}
             <PageTitle title="Despre proiect" subtitle={`Aplicație realizată la laboratorul de PW/DAW (Total secțiuni: ${sections.length})`} />
             
