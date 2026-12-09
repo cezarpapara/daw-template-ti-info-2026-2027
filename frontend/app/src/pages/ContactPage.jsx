@@ -15,7 +15,8 @@ function validate(values) {
  }
  if (values.message.trim().length < 10) {
  errors.message = 'Mesajul trebuie să aibă cel puțin 10 caractere.';
- } else if (values.message.length > 500) {
+ }
+ if (values.message.length > 500) {
  errors.message = 'Mesajul trebuie să aibă cel mult 500 de caractere.';
  }
  return errors;
