@@ -67,11 +67,7 @@ export default function ReviewSection({ productId }) {
 
   return (
     <section className="reviews" style={{ marginTop: '2rem', borderTop: '1px solid #ccc', paddingTop: '1rem' }}>
-<<<<<<< HEAD
       <h2>Ce spun cumparatorii ({reviews.length})</h2>
-=======
-      <h2>Parerile clientilor ({reviews.length})</h2>
->>>>>>> test-conflict
       {reviews.length > 0 && <p><strong>Nota medie:</strong> {getAverageRating()} din 5</p>}
 
       {loading && <p>Se încarcă recenziile...</p>}
