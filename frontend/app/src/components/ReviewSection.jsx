@@ -7,6 +7,7 @@ export default function ReviewSection({ productId }) {
   const [error, setError] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   // Se execută la afișare și ori de câte ori se schimbă productId.
   useEffect(() => {
     setLoading(true);
@@ -32,6 +33,7 @@ export default function ReviewSection({ productId }) {
       });
       setReviews((list) => [created, ...list]); // recenzia nouă apare prima
       setForm(EMPTY_FORM);
+      setFieldErrors(err.fields || {});
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,7 +75,7 @@ export default function ReviewSection({ productId }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <h3>Adăugați o recenzie</h3>
         <label>
           Numele vostru
@@ -83,6 +85,7 @@ export default function ReviewSection({ productId }) {
             onChange={handleChange}
             required
           />
+          {fieldErrors.author && <p className="error">{fieldErrors.author}</p>}
         </label>
         <label>
           Nota
@@ -102,6 +105,9 @@ export default function ReviewSection({ productId }) {
             onChange={handleChange}
             rows={3}
           />
+          {fieldErrors.comment && (
+            <p className="error">{fieldErrors.comment}</p>
+          )}
         </label>
         <button type="submit" disabled={saving}>
           {saving ? "Se trimite..." : "Trimite recenzia"}
