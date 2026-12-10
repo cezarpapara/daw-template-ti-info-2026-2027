@@ -32,6 +32,7 @@ export default function AboutPage() {
 
   return (
     <section>
+      <title>Despre - Magazinul nostru</title>
       <PageTitle 
         title="Despre proiect" 
         subtitle={`Aplicație realizată la laboratorul de PW/DAW, 2026-2027 (${sections.length} componente principale).`} 

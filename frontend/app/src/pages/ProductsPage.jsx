@@ -16,6 +16,7 @@ export default function ProductsPage() {
 
   return (
     <section>
+      <title>Produse - Magazinul nostru</title>
       <h1>Produse</h1>
 
       <div style={{ margin: '1rem 0' }}>
