@@ -14,7 +14,7 @@ function HomePage() {
 
   return (
     <>
-      <h1>Bine ai venit! Lupu Victor</h1>
+      <h1>Bine ai venit! Lupu Victor Alternative Branch</h1>
       <p className="subtitle">Frontend React conectat la un backend Symfony</p>
 
       <section className="card">
