@@ -16,7 +16,9 @@ async function request(path, options = {}) {
 
   const data = await response.json()
   if (!response.ok) {
-    throw new Error(data.error ?? `Eroare ${response.status}`)
+    const err = new Error(data.error ?? 'Eroare ${response.status}')
+    err.fields = data.error ?? {}
+    throw err
   }
   return data
 }
