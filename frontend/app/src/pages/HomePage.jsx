@@ -14,7 +14,7 @@ function HomePage() {
 
   return (
     <>
-      <h1>DAW - Macovei Bogdan-Petru</h1>
+      <h1>DAW - Macovei Bogdan-Petru MODIFICARE!!!</h1>
       <p className="subtitle">Frontend React conectat la un backend Symfony</p>
 
       <section className="card">
