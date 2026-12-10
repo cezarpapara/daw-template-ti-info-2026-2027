@@ -51,7 +51,7 @@ function CategoriesPage() {
       </section>
 
       <section className="card">
-        <h2>Lista categoriilor</h2>
+        <h2>Lista categoriilor aaaa</h2>
         <table>
           <thead>
             <tr>
