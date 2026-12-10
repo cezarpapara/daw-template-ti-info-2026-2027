@@ -86,7 +86,7 @@ export default function ReviewSection({ productId }) {
                 <h3>Adăugați o recenzie</h3>
                 <label>
                     Numele vostru
-                    <input name="author" value={form.author} onChange={handleChange}
+                    <input name="author" value={form.author} onChange={handleChange} aria-invalid={!!fieldErrors.author}
                         required />
                     {fieldErrors.author && (
                         <span className="error">{fieldErrors.author}</span>
@@ -94,7 +94,7 @@ export default function ReviewSection({ productId }) {
                 </label>
                 <label>
                     Nota
-                    <select name="rating" value={form.rating} onChange={handleChange}>
+                    <select name="rating" value={form.rating} onChange={handleChange} aria-invalid={!!fieldErrors.rating}>
                         {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
                     {fieldErrors.rating && (
@@ -103,7 +103,7 @@ export default function ReviewSection({ productId }) {
                 </label>
                 <label>
                     Comentariu (opțional)
-                    <textarea name="comment" value={form.comment} onChange={handleChange}
+                    <textarea name="comment" value={form.comment} onChange={handleChange} aria-invalid={!!fieldErrors.comment}
                         rows={3} />
                     {fieldErrors.comment && (
                         <span className="error">{fieldErrors.comment}</span>
