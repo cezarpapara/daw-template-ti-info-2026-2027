@@ -15,6 +15,7 @@ function HomePage() {
   return (
     <>
       <h1>Aplicatia Cartofului Smecher 2</h1>
+      <h1>Aplicatia Cartofului Smecher 2</h1>
       <p className="subtitle">Frontend React conectat la un backend Symfony</p>
 
       <section className="card">
