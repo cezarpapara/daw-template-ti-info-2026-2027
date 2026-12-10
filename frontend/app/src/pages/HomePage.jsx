@@ -15,6 +15,7 @@ function HomePage() {
   return (
     <>
       <h1>Aplicatie PW / DAW - Cezar Test</h1>
+      <h1>Aplicatie PW / DAW - Cezar Test 1</h1>
       <p className="subtitle">Frontend React conectat la un backend Symfony</p>
 
       <section className="card">
