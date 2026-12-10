@@ -26,7 +26,7 @@ final class ReviewController extends AbstractController
         private EntityManagerInterface $em,
         private ReviewRepository $reviews,
         private ProductRepository $products,
-        private ValidatorInterface $validator
+        private ValidatorInterface $validator,
     ) {
     }
 
