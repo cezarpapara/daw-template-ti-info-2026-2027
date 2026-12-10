@@ -8,6 +8,19 @@ body {
   margin: 0;
 }
 
+/* Text vizibil doar pentru cititoarele de ecran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Meniul de sus */
 .header {
   display: flex;
@@ -110,6 +123,7 @@ td {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .form-grid {
@@ -118,7 +132,8 @@ td {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 8px 10px;
   border: 1px solid #6b7280;
   border-radius: 6px;
@@ -128,7 +143,7 @@ select {
 }
 
 button {
-  background: #244fb8;
+  background: #1d4ed8;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -138,10 +153,15 @@ button {
 }
 
 .button-danger {
-  background: #b91c1c;
+  background: #991b1b;
   color: #ffffff;
   padding: 4px 10px;
   font-size: 0.9rem;
+}
+
+:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
 }
 
 .info-card-grid {
@@ -197,5 +217,5 @@ button:disabled {
 }
 
 [aria-invalid="true"] {
-  border: 1px solid #b91c1c;
+  border: 1px solid #991b1b;
 }

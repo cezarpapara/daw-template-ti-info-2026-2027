@@ -16,11 +16,13 @@ export default function ProductsPage() {
 
   return (
     <section>
-      <title>Produse - Magazinul nostru</title>
+      <title>Produse – Magazinul nostru</title>
       <h1>Produse</h1>
 
       <div style={{ margin: '1rem 0' }}>
+        <label htmlFor="product-search" className="sr-only">Caută produse după nume</label>
         <input
+          id="product-search"
           type="search"
           placeholder="Caută după nume..."
           aria-label="Caută produse"

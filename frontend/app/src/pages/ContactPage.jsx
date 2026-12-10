@@ -51,18 +51,18 @@ export default function ContactPage() {
 
   return (
     <section>
-      <title>Contact - Magazinul nostru</title>
+      <title>Contact – Magazinul nostru</title>
       <h1>Contact</h1>
       {sent && <p className="form-success">Mesajul a fost trimis. Mulțumim!</p>}
       <form onSubmit={handleSubmit} noValidate>
         <div className="form-field">
           <label htmlFor="name">Nume</label>
-          <input 
-            id="name" 
-            name="name" 
+          <input
+            id="name"
+            name="name"
             value={values.name}
-            onChange={handleChange} 
-            onBlur={handleBlur} 
+            onChange={handleChange}
+            onBlur={handleBlur}
           />
           {touched.name && errors.name && (
             <p className="form-error">{errors.name}</p>
@@ -71,13 +71,13 @@ export default function ContactPage() {
 
         <div className="form-field">
           <label htmlFor="email">E-mail</label>
-          <input 
-            id="email" 
-            name="email" 
+          <input
+            id="email"
+            name="email"
             type="email"
             value={values.email}
-            onChange={handleChange} 
-            onBlur={handleBlur} 
+            onChange={handleChange}
+            onBlur={handleBlur}
           />
           {touched.email && errors.email && (
             <p className="form-error">{errors.email}</p>
@@ -86,12 +86,12 @@ export default function ContactPage() {
 
         <div className="form-field">
           <label htmlFor="subject">Subiect</label>
-          <input 
-            id="subject" 
-            name="subject" 
+          <input
+            id="subject"
+            name="subject"
             value={values.subject}
-            onChange={handleChange} 
-            onBlur={handleBlur} 
+            onChange={handleChange}
+            onBlur={handleBlur}
           />
           {touched.subject && errors.subject && (
             <p className="form-error">{errors.subject}</p>
@@ -100,15 +100,15 @@ export default function ContactPage() {
 
         <div className="form-field">
           <label htmlFor="message">Mesaj</label>
-          <textarea 
-            id="message" 
-            name="message" 
+          <textarea
+            id="message"
+            name="message"
             rows="5"
             value={values.message}
-            onChange={handleChange} 
-            onBlur={handleBlur} 
+            onChange={handleChange}
+            onBlur={handleBlur}
           />
-          <p style={{ fontSize: '0.85rem', color: '#666', margin: '0.2rem 0 0 0' }}>
+          <p style={{ fontSize: '0.85rem', color: '#555', margin: '0.2rem 0 0 0' }}>
             {values.message.length} / 500
           </p>
           {touched.message && errors.message && (
