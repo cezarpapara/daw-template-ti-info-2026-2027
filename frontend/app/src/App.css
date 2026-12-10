@@ -119,11 +119,22 @@ td {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 8px 10px;
   border: 1px solid #cbd2d9;
   border-radius: 6px;
   font-size: 1rem;
+}
+
+.reviews [aria-invalid="true"] {
+  border-color: #e12d39;
+}
+
+.review-field-error {
+  display: block;
+  color: #b42318;
+  font-size: 0.9rem;
 }
 
 button {

@@ -7,6 +7,7 @@ export default function ReviewSection({ productId }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   // Se execută la afișare și ori de câte ori se schimbă productId.
@@ -19,12 +20,20 @@ export default function ReviewSection({ productId }) {
       .finally(() => setLoading(false));
   }, [productId]);
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
   }
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
     setError('');
+    setFieldErrors({});
     try {
       const created = await createReview({
         author: form.author,
@@ -35,7 +44,13 @@ export default function ReviewSection({ productId }) {
       setReviews((list) => [created, ...list]); // recenzia nouă apare prima
       setForm(EMPTY_FORM);
     } catch (err) {
-      setError(err.message);
+      const fields = err.fields ?? {};
+      setFieldErrors(fields);
+      const formFields = ['author', 'rating', 'comment'];
+      const otherErrors = Object.entries(fields)
+        .filter(([name]) => !formFields.includes(name))
+        .map(([, message]) => message);
+      setError(otherErrors.join(' ') || (Object.keys(fields).length ? '' : err.message));
     } finally {
       setSaving(false);
     }
@@ -74,18 +89,31 @@ export default function ReviewSection({ productId }) {
         <label>
           Numele vostru
           <input name="author" value={form.author} onChange={handleChange}
-            required />
+            required aria-invalid={Boolean(fieldErrors.author)}
+            aria-describedby={fieldErrors.author ? 'review-author-error' : undefined} />
+          {fieldErrors.author && <span id="review-author-error" className="review-field-error">
+            {fieldErrors.author}
+          </span>}
         </label>
         <label>
           Nota
-          <select name="rating" value={form.rating} onChange={handleChange}>
+          <select name="rating" value={form.rating} onChange={handleChange}
+            aria-invalid={Boolean(fieldErrors.rating)}
+            aria-describedby={fieldErrors.rating ? 'review-rating-error' : undefined}>
             {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
+          {fieldErrors.rating && <span id="review-rating-error" className="review-field-error">
+            {fieldErrors.rating}
+          </span>}
         </label>
         <label>
           Comentariu (opțional)
           <textarea name="comment" value={form.comment} onChange={handleChange}
-            rows={3} />
+            rows={3} aria-invalid={Boolean(fieldErrors.comment)}
+            aria-describedby={fieldErrors.comment ? 'review-comment-error' : undefined} />
+          {fieldErrors.comment && <span id="review-comment-error" className="review-field-error">
+            {fieldErrors.comment}
+          </span>}
         </label>
         <button type="submit" disabled={saving}>
           {saving ? 'Se trimite...' : 'Trimite recenzia'}
@@ -93,5 +121,5 @@ export default function ReviewSection({ productId }) {
       </form>
     </section>
   );
-
 }
+  
