@@ -31,7 +31,12 @@ export const api = {
   getProduct: (id) => request(`/api/products/${id}`),
   createProduct: (product) =>
     request("/api/products", { method: "POST", body: JSON.stringify(product) }),
+  updateProduct: (id, product) =>
+    request(`/api/products/${id}`, { method: "PUT", body: JSON.stringify(product) }),
   deleteProduct: (id) => request(`/api/products/${id}`, { method: "DELETE" }),
+  updateCategory: (id, category) =>
+    request(`/api/categories/${id}`, { method: "PUT", body: JSON.stringify(category) }),
+  deleteCategory: (id) => request(`/api/categories/${id}`, { method: "DELETE" }),
 };
 
 // --- Recenzii (laboratorul 09) ---

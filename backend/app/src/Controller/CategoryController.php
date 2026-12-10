@@ -55,4 +55,41 @@ class CategoryController extends AbstractController
 
         return $this->json($category->toArray(), Response::HTTP_CREATED);
     }
+
+    #[Route('/{id}', name: 'category_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    public function update(int $id, Request $request, CategoryRepository $categoryRepository, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $category = $categoryRepository->find($id);
+        if ($category === null) {
+            return $this->json(['error' => 'Categoria nu exista.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $data = json_decode($request->getContent(), true) ?? [];
+        $name = trim($data['name'] ?? '');
+        if ($name === '') {
+            return $this->json(['error' => 'Numele categoriei este obligatoriu.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $category->setName($name);
+        $entityManager->flush();
+
+        return $this->json($category->toArray());
+    }
+
+    #[Route('/{id}', name: 'category_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function delete(int $id, CategoryRepository $categoryRepository, EntityManagerInterface $entityManager): Response
+    {
+        $category = $categoryRepository->find($id);
+        if ($category === null) {
+            return $this->json(['error' => 'Categoria nu exista.'], Response::HTTP_NOT_FOUND);
+        }
+        if ($category->getProducts()->count() > 0) {
+            return $this->json(['error' => 'Categoria nu poate fi ștearsă deoarece conține produse.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $entityManager->remove($category);
+        $entityManager->flush();
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
+    }
 }

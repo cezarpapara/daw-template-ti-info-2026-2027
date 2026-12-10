@@ -6,7 +6,7 @@ const sections = [
     id: 1,
     title: "Backend",
     text: "Symfony 8 și PHP 8.5 expun un API JSON.",
-    image: "../../public/echipa.jpg",
+    image: "/echipa.jpg",
   },
   {
     id: 2,
@@ -21,7 +21,13 @@ export default function AboutPage() {
 
   return (
     <section>
-      <h1>Despre proiect</h1>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">Tehnologii</span>
+          <h1>Despre proiect</h1>
+          <p className="subtitle">Arhitectura aplicației și instrumentele folosite.</p>
+        </div>
+      </div>
       <div className="info-card-grid">
         {sections.map((section) => (
           <Card

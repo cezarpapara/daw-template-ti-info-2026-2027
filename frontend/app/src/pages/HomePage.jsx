@@ -15,53 +15,75 @@ function HomePage() {
 
   return (
     <>
-      <h1>Aplicatie PW/DAW - Sabau Daniel</h1>
-      <p className="subtitle">Frontend React conectat la un backend Symfony</p>
-
-      <section className="card">
-        <h2>Starea backend-ului</h2>
-        <p>
-          Cerere: <code>GET {api.url}/api/health</code>
-        </p>
-
-        {!health && !error && <p>Se verifica...</p>}
-
-        {error && (
-          <div className="status status-error">
-            <strong>Backend-ul nu raspunde.</strong>
-            <p>{error}</p>
-            <p>
-              Porniti backend-ul: din folderul principal al proiectului rulati{" "}
-              <code>docker compose -f backend/compose.yaml up -d</code>.
-            </p>
+      <section className="hero">
+        <div className="hero-copy">
+          <span className="eyebrow">Proiect PW · DAW TEST</span>
+          <h1>Aplicație modernă pentru administrarea produselor</h1>
+          <p>
+            O experiență React elegantă, conectată la un backend Symfony și la o
+            bază de date PostgreSQL.
+          </p>
+          <div className="hero-actions">
+            <a className="button-primary" href="/produse">
+              Vezi produsele
+            </a>
+            <a
+              className="button-secondary"
+              href={`${api.url}/api/doc`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Documentație API
+            </a>
           </div>
-        )}
-
-        {health && (
-          <div className="status status-ok">
-            <p>
-              <strong>Mesaj:</strong> {health.message}
-            </p>
-            <p>
-              <strong>Baza de date:</strong> {health.database}
-            </p>
-            <p>
-              <strong>Ora serverului:</strong> {health.time}
-            </p>
+        </div>
+        <div className="hero-panel">
+          <span className="hero-orbit">React</span>
+          <div className="hero-stack">
+            <strong>Full-stack</strong>
+            <span>Symfony 8</span>
+            <span>PostgreSQL</span>
           </div>
-        )}
+        </div>
       </section>
 
-      <section className="card">
-        <h2>Link-uri utile</h2>
-        <ul>
-          <li>
-            Documentatia API (Swagger):{" "}
-            <a href={`${api.url}/api/doc`} target="_blank" rel="noreferrer">
-              {api.url}/api/doc
-            </a>
-          </li>
-        </ul>
+      <section className="health-card">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">Monitorizare</span>
+            <h2>Starea aplicației</h2>
+          </div>
+          {health && <span className="health-badge">Online</span>}
+        </div>
+        {!health && !error && (
+          <div className="loading-line">Se verifică conexiunea...</div>
+        )}
+        {error && (
+          <div className="status status-error">
+            <strong>Backend-ul nu răspunde.</strong>
+            <p>{error}</p>
+            <p>
+              Pornite backend-ul cu:{" "}
+              <code>docker compose -f backend/compose.yaml up -d</code>
+            </p>
+          </div>
+        )}
+        {health && (
+          <div className="health-grid">
+            <div>
+              <span>Mesaj</span>
+              <strong>{health.message}</strong>
+            </div>
+            <div>
+              <span>Baza de date</span>
+              <strong>{health.database}</strong>
+            </div>
+            <div>
+              <span>Ora serverului</span>
+              <strong>{health.time}</strong>
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api.js'
 import ReviewSection from '../components/ReviewSection';
+import { store } from '../store.js';
 
 // Pagina de detalii pentru un produs: /produse/:id
 function ProductDetailsPage() {
@@ -17,19 +18,28 @@ function ProductDetailsPage() {
 
   return (
     <>
-      <p><Link to="/produse">&larr; Inapoi la produse</Link></p>
+      <Link className="back-link" to="/produse">&larr; Înapoi la produse</Link>
 
       {error && <div className="status status-error">{error}</div>}
       {!product && !error && <p>Se incarca...</p>}
 
       {product && (
         <>
-          <section className="card">
-            <h1>{product.name}</h1>
-            <p><strong>Categorie:</strong> {product.category.name}</p>
-            <p><strong>Pret:</strong> {product.price} lei</p>
-            <p><strong>Descriere:</strong> {product.description || '-'}</p>
-            <p className="muted">Date primite de la <code>GET {api.url}/api/products/{product.id}</code></p>
+          <section className="product-detail">
+            <div>
+              <span className="eyebrow">{product.category.name}</span>
+              <h1>{product.name}</h1>
+              <p className="product-description">{product.description || 'Acest produs nu are încă o descriere.'}</p>
+              <p className="muted">Date primite de la <code>GET /api/products/{product.id}</code></p>
+            </div>
+            <div className="product-price">
+              <span>Preț</span>
+              <strong>{product.price} lei</strong>
+              <div className="detail-actions">
+                <button type="button" onClick={() => store.setCartItem(product.id, (store.getCart()[product.id] || 0) + 1)}>Adaugă în coș</button>
+                <button type="button" className="favorite-detail" onClick={() => store.toggleFavorite(product.id)}>☆ Favorite</button>
+              </div>
+            </div>
           </section>
           <ReviewSection productId={product.id} />
         </>

@@ -45,67 +45,48 @@ export default function ContactPage() {
 
   return (
     <section>
-      <h1>Contact</h1>
-      {sent && <p className="form-success">Mesajul a fost trimis. Mulțumim!</p>}
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="form-field">
-          <label htmlFor="name">Nume</label>
-          <input
-            id="name"
-            name="name"
-            value={values.name}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.name && errors.name && (
-            <p className="form-error">{errors.name}</p>
-          )}
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">Date în contact</span>
+          <h1>Contact</h1>
+          <p className="subtitle">Trimiteți un mesaj echipei proiectului.</p>
         </div>
-        <div className="form-field">
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={values.email}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.email && errors.email && (
-            <p className="form-error">{errors.email}</p>
-          )}
+      </div>
+      <div className="contact-layout">
+        <aside className="contact-aside">
+          <span className="contact-icon">✦</span>
+          <h2>Hai să vorbim</h2>
+          <p>Aveți o întrebare despre proiect sau despre API? Completați formularul și vă vom răspunde.</p>
+        </aside>
+        <div className="contact-form-wrap">
+          {sent && <p className="form-success">Mesajul a fost trimis. Mulțumim!</p>}
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="contact-fields">
+              <div className="form-field">
+                <label htmlFor="name">Nume</label>
+                <input id="name" name="name" value={values.name} onChange={handleChange} onBlur={handleBlur} aria-invalid={Boolean(touched.name && errors.name)} />
+                {touched.name && errors.name && <p className="form-error">{errors.name}</p>}
+              </div>
+              <div className="form-field">
+                <label htmlFor="email">E-mail</label>
+                <input id="email" name="email" type="email" value={values.email} onChange={handleChange} onBlur={handleBlur} aria-invalid={Boolean(touched.email && errors.email)} />
+                {touched.email && errors.email && <p className="form-error">{errors.email}</p>}
+              </div>
+            </div>
+            <div className="form-field">
+              <label htmlFor="subject">Subiect</label>
+              <input id="subject" name="subject" value={values.subject} onChange={handleChange} onBlur={handleBlur} aria-invalid={Boolean(touched.subject && errors.subject)} />
+              {touched.subject && errors.subject && <p className="form-error">{errors.subject}</p>}
+            </div>
+            <div className="form-field">
+              <label htmlFor="message">Mesaj</label>
+              <textarea id="message" name="message" rows="6" value={values.message} onChange={handleChange} onBlur={handleBlur} aria-invalid={Boolean(touched.message && errors.message)} />
+              {touched.message && errors.message && <p className="form-error">{errors.message}</p>}
+            </div>
+            <button type="submit" disabled={!isValid}>Trimite mesajul</button>
+          </form>
         </div>
-        <div className="form-field">
-          <label htmlFor="subject">Subiect</label>
-          <input
-            id="subject"
-            name="subject"
-            value={values.subject}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.subject && errors.subject && (
-            <p className="form-error">{errors.subject}</p>
-          )}
-        </div>
-        <div className="form-field">
-          <label htmlFor="message">Mesaj</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="5"
-            value={values.message}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          />
-          {touched.message && errors.message && (
-            <p className="form-error">{errors.message}</p>
-          )}
-        </div>
-        <button type="submit" disabled={!isValid}>
-          Trimite
-        </button>
-      </form>
+      </div>
     </section>
   );
 }

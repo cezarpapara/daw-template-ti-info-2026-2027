@@ -93,6 +93,43 @@ class ProductController extends AbstractController
         return $this->json($product->toArray(), Response::HTTP_CREATED);
     }
 
+    #[Route('/{id}', name: 'product_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    public function update(
+        int $id,
+        Request $request,
+        ProductRepository $productRepository,
+        CategoryRepository $categoryRepository,
+        EntityManagerInterface $entityManager,
+    ): JsonResponse {
+        $product = $productRepository->find($id);
+        if ($product === null) {
+            return $this->json(['error' => 'Produsul nu exista.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $data = json_decode($request->getContent(), true) ?? [];
+        $name = trim($data['name'] ?? '');
+        $price = $data['price'] ?? null;
+        $category = $categoryRepository->find($data['categoryId'] ?? 0);
+
+        if ($name === '') {
+            return $this->json(['error' => 'Numele produsului este obligatoriu.'], Response::HTTP_BAD_REQUEST);
+        }
+        if (!is_numeric($price) || $price < 0) {
+            return $this->json(['error' => 'Pretul trebuie sa fie un numar pozitiv.'], Response::HTTP_BAD_REQUEST);
+        }
+        if ($category === null) {
+            return $this->json(['error' => 'Categoria aleasa nu exista.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $product->setName($name);
+        $product->setDescription(trim($data['description'] ?? '') ?: null);
+        $product->setPrice(number_format((float) $price, 2, '.', ''));
+        $product->setCategory($category);
+        $entityManager->flush();
+
+        return $this->json($product->toArray());
+    }
+
     // DELETE /api/products/5 -> sterge un produs
     #[Route('/{id}', name: 'product_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     #[OA\Response(response: 204, description: 'Produsul a fost sters')]
