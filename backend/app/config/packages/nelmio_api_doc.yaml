@@ -4,9 +4,29 @@
 nelmio_api_doc:
     documentation:
         info:
-            title: PW / DAW API
-            description: API-ul aplicatiei de laborator - Programare Web (TI anul 4) / Dezvoltarea aplicatiilor web (Informatica anul 2)
+            title: Task Manager API
+            description: API-ul aplicatiei Task Manager (proiecte si sarcini) - Programare Web, TI anul 4
             version: 1.0.0
+        # Butonul "Authorize" din Swagger: lipiti token-ul primit la /api/login
+        security:
+            - Bearer: []
+        components:
+            securitySchemes:
+                Bearer:
+                    type: http
+                    scheme: bearer
+            schemas:
+                # Datele trimise la POST /api/tasks si PUT /api/tasks/{id}
+                TaskInput:
+                    type: object
+                    required: [title, projectId]
+                    properties:
+                        title: { type: string, example: 'Scrie capitolul 2' }
+                        description: { type: string, example: 'Partea teoretica, aprox. 10 pagini' }
+                        status: { type: string, enum: [todo, in_progress, done], example: todo }
+                        priority: { type: string, enum: [low, medium, high], example: high }
+                        dueDate: { type: string, format: date, example: '2027-01-15' }
+                        projectId: { type: integer, example: 1 }
     areas:
         path_patterns:
             - ^/api(?!/doc) # documenteaza rutele /api/..., mai putin /api/doc

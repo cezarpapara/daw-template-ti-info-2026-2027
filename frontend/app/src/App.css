@@ -1,138 +1,1222 @@
+/* ==========================================================================
+   STILUL APLICATIEI
+   1. Variabile (paleta de culori) - tema luminoasa si tema intunecata
+   2. Baza (body, titluri, link-uri, focus)
+   3. Antet si meniu (responsive, cu buton "hamburger" pe telefon)
+   4. Componente (butoane, carduri, formulare, insigne, ferestre modale...)
+   5. Pagini (panou, proiecte, tabla Kanban, filtre)
+   6. Media queries (tableta / desktop) si preferinte de accesibilitate
+
+   Abordare "mobile first": stilurile de baza sunt pentru telefon,
+   iar @media (min-width: ...) adauga ajustari pentru ecrane mai mari.
+   ========================================================================== */
+
+/* ---------- 1. Paleta de culori ----------
+   Culori calme, nesaturate (albastru-petrol + gri), care nu obosesc ochii.
+   Toate combinatiile text/fundal respecta contrastul minim WCAG AA (4.5:1). */
 :root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --surface-muted: #edf0f3;
+  --border: #d3dae1;
+  --text: #1c2530;
+  --text-muted: #4b5866;
+  --primary: #2b6a7c;
+  --primary-hover: #215566;
+  --primary-soft: #e1eef1;
+  --on-primary: #ffffff;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --warning-text: #8a4a00;
+  --warning-soft: #fff1dc;
+  --success-text: #22603b;
+  --success-soft: #e1f2e7;
+  --info-text: #2f4a8a;
+  --info-soft: #e5ebf9;
+
+  /* culorile prioritatilor (folosite doar pentru puncte/margini, nu pentru text) */
+  --priority-low: #5c9473;
+  --priority-medium: #c48a12;
+  --priority-high: #cc4b3c;
+
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
+  --focus-ring: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
+
+  color-scheme: light;
+}
+
+/* Tema intunecata: se activeaza prin atributul data-theme="dark" pe <html> */
+:root[data-theme='dark'] {
+  --bg: #12171d;
+  --surface: #1a2129;
+  --surface-muted: #222a33;
+  --border: #323d49;
+  --text: #e3e8ed;
+  --text-muted: #a6b2be;
+  --primary: #79b9cb;
+  --primary-hover: #97cad8;
+  --primary-soft: #1d3540;
+  --on-primary: #0c1a1f;
+  --danger: #f2948a;
+  --danger-soft: #3a1f1d;
+  --warning-text: #f3c27e;
+  --warning-soft: #362813;
+  --success-text: #96d6ad;
+  --success-soft: #1a3223;
+  --info-text: #b3c5f0;
+  --info-soft: #222e4a;
+  --priority-low: #7fbf98;
+  --priority-medium: #e3b04b;
+  --priority-high: #ef7d6f;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+
+  color-scheme: dark; /* calendarul, scrollbar-ul etc. devin si ele intunecate */
+}
+
+/* ---------- 2. Baza ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2933;
-  background: #f5f7fa;
+  /* rem = relativ la marimea fontului aleasa de utilizator in browser */
+  font-size: 100%;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
 }
 
-/* Meniul de sus */
-.header {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: #1f2933;
-}
-
-.logo {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.header nav {
-  display: flex;
-  gap: 16px;
-}
-
-.header a {
-  color: #cbd2d9;
-  text-decoration: none;
-}
-
-.header a.active {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* Continutul paginii */
-.container {
-  max-width: 860px;
-  margin: 32px auto;
-  padding: 0 16px;
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
 }
 
 h1 {
-  margin-bottom: 4px;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); /* titlul creste lin odata cu ecranul */
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+code {
+  background: var(--surface-muted);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+ul.task-list,
+ul.task-grid,
+ul.card-grid,
+ul.stats-grid,
+ul.project-progress-list,
+ul.upcoming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Focus vizibil pentru navigarea cu tastatura (Tab).
+   :focus-visible = apare la tastatura, nu si la click cu mouse-ul. */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Text ascuns vizual, dar citit de cititoarele de ecran */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Link-ul "Sari la continut": ascuns pana primeste focus cu Tab */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius-small);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  color: var(--on-primary);
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.container:focus {
+  outline: none; /* focusul pus din cod pe <main> nu trebuie sa deseneze un chenar */
 }
 
 .subtitle,
 .muted {
-  color: #52606d;
+  color: var(--text-muted);
 }
 
-.card {
-  background: #ffffff;
-  border: 1px solid #e4e7eb;
+.icon {
+  flex-shrink: 0;
+}
+
+/* ---------- 3. Antet si meniu ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.logo:hover {
+  color: var(--text);
+}
+
+.logo-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
   border-radius: 8px;
-  padding: 20px 24px;
-  margin: 16px 0;
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
-code {
-  background: #f0f4f8;
-  padding: 2px 6px;
-  border-radius: 4px;
+/* Pe telefon: meniul este ascuns si se deschide cu butonul "hamburger" */
+.nav {
+  display: none;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
 }
 
-/* Mesaje de stare */
-.status {
-  border-radius: 6px;
-  padding: 12px 16px;
-  margin: 16px 0;
+.nav.nav-open {
+  display: flex;
 }
 
-.status p {
-  margin: 4px 0;
+.nav a,
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px; /* tinta minima recomandata pentru atingere pe ecrane tactile */
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-small);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
 }
 
-.status-ok {
-  background: #e3f9e5;
-  border: 1px solid #57ae5b;
+.nav a:hover {
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
-.status-error {
-  background: #ffe3e3;
-  border: 1px solid #e12d39;
+.nav a.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
 }
 
-/* Tabele */
-table {
-  width: 100%;
-  border-collapse: collapse;
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  font: inherit;
+  cursor: pointer;
 }
 
-th,
-td {
-  text-align: left;
-  padding: 8px;
-  border-bottom: 1px solid #e4e7eb;
+.theme-toggle:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* ---------- 4. Componente ---------- */
+
+/* Butoane */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+button:hover,
+.button:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.button-secondary:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.button-danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+.button-danger:hover {
+  background: var(--danger);
+  color: var(--surface);
+  filter: brightness(0.92);
+}
+
+.button-small {
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.button-icon {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0.4rem;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.button-icon:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.button-icon-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.icon-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.back-link {
+  text-decoration: none;
+}
+
+/* Carduri */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+/* Mesaje */
+.alert {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-small);
+  margin-bottom: 1rem;
+}
+
+.alert p {
+  margin: 0.5rem 0 0;
+}
+
+.alert-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid currentColor;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
 }
 
 /* Formulare */
 .form {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.form-grid {
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
 }
 
 input,
-select {
-  padding: 8px 10px;
-  border: 1px solid #cbd2d9;
-  border-radius: 6px;
-  font-size: 1rem;
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit; /* fara asta, campurile ar avea un font mai mic */
 }
 
-button {
-  background: #2f5fd0;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 16px;
-  font-size: 1rem;
+input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
-.button-danger {
-  background: #e12d39;
-  padding: 4px 10px;
+textarea {
+  resize: vertical;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-small);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon .icon {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.input-with-icon input {
+  padding-left: 2.4rem;
+}
+
+/* Insigne (badges) */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  flex-wrap: wrap; /* pe ecrane foarte inguste textul trece pe randul urmator */
+  max-width: 100%;
+}
+
+.badge-link {
+  text-decoration: none;
+}
+
+.badge-link:hover {
+  color: var(--primary);
+}
+
+.badge-overdue {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.badge-priority-low .dot { background: var(--priority-low); }
+.badge-priority-medium .dot { background: var(--priority-medium); }
+.badge-priority-high .dot { background: var(--priority-high); }
+
+/* Bara de progres */
+.progress {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.4s ease;
+}
+
+/* Fereastra modala (<dialog>) */
+.modal {
+  width: min(560px, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 1.5rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+}
+
+.modal::backdrop {
+  background: rgb(10 15 20 / 0.55);
+}
+
+.modal-content {
+  padding: 1.25rem;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+/* Notificari (toast) */
+.toast-region {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 420px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-small);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  font-weight: 500;
+  animation: toast-in 0.2s ease-out;
+}
+
+.toast-error {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- 5. Pagini ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-header .subtitle {
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Panou - cardurile cu statistici */
+ul.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left-width: 5px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.stat-card:hover {
+  color: var(--text);
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.stat-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stat-total { border-left-color: var(--primary); }
+.stat-todo { border-left-color: var(--text-muted); }
+.stat-in_progress { border-left-color: var(--info-text); }
+.stat-done { border-left-color: var(--success-text); }
+.stat-overdue { border-left-color: var(--warning-text); }
+
+.dashboard-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.big-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+}
+
+.section-subtitle {
+  font-size: 1rem;
+  margin-top: 1.5rem;
+}
+
+.project-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.project-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.upcoming-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.upcoming-title {
+  font-weight: 600;
+}
+
+/* Proiecte - grila de carduri: cate coloane incap, fiecare de minim 280px */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.card-grid > li {
+  display: flex;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.project-card-title {
+  margin: 0;
+}
+
+.project-card-title a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.project-card-title a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.project-card-description {
+  flex: 1;
+  margin: 0;
+}
+
+.project-card-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.project-card-progress strong {
+  color: var(--text);
+}
+
+.project-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+}
+
+.project-summary {
+  margin-bottom: 1.5rem;
+}
+
+.project-summary .project-card-progress {
+  margin-bottom: 0.5rem;
+}
+
+/* Tabla Kanban (pagina unui proiect) */
+.board {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.board-column {
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  border-top: 4px solid var(--text-muted);
+}
+
+.column-in_progress { border-top-color: var(--info-text); }
+.column-done { border-top-color: var(--success-text); }
+
+.board-column-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.board-empty {
+  padding: 0.5rem 0.25rem;
+  margin: 0;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Cardul unei sarcini */
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--priority-medium);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow);
+}
+
+.task-card.priority-low { border-left-color: var(--priority-low); }
+.task-card.priority-high { border-left-color: var(--priority-high); }
+
+.task-card-top {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.task-check {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  margin-top: 0.05rem;
+  cursor: pointer;
+}
+
+.task-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title {
+  font-size: 1.02rem;
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.task-description {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* Sarcina finalizata: titlul taiat, dar textul ramane lizibil (contrast suficient) */
+.task-card.is-done .task-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.due-hint {
+  font-weight: 400;
+}
+
+.task-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.status-select {
+  width: auto;
+  min-height: 38px;
+  padding: 0.3rem 0.6rem;
   font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.status-todo { background: var(--surface-muted); color: var(--text); }
+.status-in_progress { background: var(--info-soft); color: var(--info-text); }
+.status-done { background: var(--success-soft); color: var(--success-text); }
+
+.status-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Sarcini - filtre */
+.filters {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filters-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.results-count {
+  color: var(--text-muted);
+  font-weight: 500;
+  min-height: 1.5em;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 0.9rem;
+}
+
+/* ---------- 6. Media queries ---------- */
+
+/* Tableta (de la 600px in sus) */
+@media (min-width: 600px) {
+  .container {
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  ul.stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .field-search,
+  .filters-footer {
+    grid-column: 1 / -1;
+  }
+
+  .toast-region {
+    left: auto;
+    align-items: flex-end;
+  }
+}
+
+/* Desktop mic (de la 800px): meniul apare mereu, butonul "hamburger" dispare */
+@media (min-width: 800px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .nav,
+  .nav.nav-open {
+    display: flex;
+    flex-direction: row;
+    flex-basis: auto;
+    align-items: center;
+    padding: 0;
+  }
+
+  .theme-toggle {
+    margin-left: 0.5rem;
+  }
+
+  ul.stats-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+
+  .filters {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  .field-search {
+    grid-column: auto;
+  }
+}
+
+/* Desktop (de la 1000px): tabla Kanban are 3 coloane, una langa alta */
+@media (min-width: 1000px) {
+  .board {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Utilizatorii care au cerut sistemului "mai putine animatii" (ex: au rau de miscare) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Modul "contrast ridicat" din Windows: pastram chenarele vizibile */
+@media (forced-colors: active) {
+  .card,
+  .task-card,
+  .stat-card,
+  .badge,
+  .progress {
+    border: 1px solid CanvasText;
+  }
+
+  .progress-fill {
+    background: Highlight;
+  }
+}
+
+/* ---------- 7. Autentificare ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+}
+
+.auth-page:focus {
+  outline: none;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2rem 1.5rem;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth-card h1 {
+  font-size: 1.6rem;
+}
+
+.auth-card .subtitle {
+  margin-bottom: 1.5rem;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.button-block {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.auth-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+/* Buton care arata ca un link (actiunea nu schimba adresa, deci este semantic un buton) */
+.link-button {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link-button:hover {
+  background: none;
+  color: var(--primary-hover);
+}
+
+.auth-demo {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* Numele utilizatorului + butonul de iesire, in meniu */
+.user-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.user-name {
+  padding: 0 0.75rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 800px) {
+  .user-menu {
+    padding: 0 0 0 0.75rem;
+    margin: 0 0 0 0.25rem;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .user-name {
+    max-width: 12rem;
+  }
 }

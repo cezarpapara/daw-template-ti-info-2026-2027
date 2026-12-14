@@ -1,12 +1,23 @@
 <!doctype html>
+<!-- lang="ro": cititorul de ecran pronunta textul cu reguli de limba romana -->
 <html lang="ro">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Necesar pentru responsive: pagina se adapteaza la latimea ecranului telefonului -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PW / DAW - Frontend React</title>
+    <meta name="description" content="Task Manager - organizarea sarcinilor pe proiecte" />
+    <meta name="theme-color" content="#2b6a7c" />
+    <title>Task Manager</title>
+    <!-- Alegem tema inainte sa se incarce React, ca pagina sa nu "clipeasca" alb in modul intunecat -->
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') ??
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    </script>
   </head>
   <body>
+    <noscript>Această aplicație are nevoie de JavaScript.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

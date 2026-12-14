@@ -1,34 +1,49 @@
-import { NavLink, Route, Routes } from 'react-router'
-import HomePage from './pages/HomePage.jsx'
-import CategoriesPage from './pages/CategoriesPage.jsx'
-import ProductsPage from './pages/ProductsPage.jsx'
-import ProductDetailsPage from './pages/ProductDetailsPage.jsx'
+import { Link, Route, Routes } from 'react-router'
+import Layout from './components/Layout.jsx'
+import AuthProvider from './components/AuthProvider.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
+import ToastProvider from './components/ToastProvider.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
+import ProjectsPage from './pages/ProjectsPage.jsx'
+import ProjectDetailsPage from './pages/ProjectDetailsPage.jsx'
+import TasksPage from './pages/TasksPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import { usePageTitle } from './hooks.js'
 import './App.css'
 
-// Structura comuna a tuturor paginilor: meniul de sus + pagina curenta
+function NotFoundPage() {
+  usePageTitle('Pagina nu există')
+  return (
+    <section className="empty-state">
+      <h1>Pagina nu există</h1>
+      <p>Adresa accesată nu corespunde niciunei pagini.</p>
+      <Link to="/" className="button">Înapoi la panou</Link>
+    </section>
+  )
+}
+
+// Rutele aplicatiei: fiecare adresa (URL) afiseaza o alta pagina.
+//  - /login este publica;
+//  - restul sunt "in interiorul" lui RequireAuth (doar pentru utilizatori logati)
+//    si al lui Layout (acelasi antet si subsol).
 function App() {
   return (
-    <>
-      <header className="header">
-        <span className="logo">PW / DAW</span>
-        <nav>
-          <NavLink to="/" end>Acasa</NavLink>
-          <NavLink to="/categorii">Categorii</NavLink>
-          <NavLink to="/produse">Produse</NavLink>
-        </nav>
-      </header>
-
-      <main className="container">
-        {/* Fiecare adresa (URL) afiseaza o alta pagina */}
+    <AuthProvider>
+      <ToastProvider>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/categorii" element={<CategoriesPage />} />
-          <Route path="/produse" element={<ProductsPage />} />
-          <Route path="/produse/:id" element={<ProductDetailsPage />} />
-          <Route path="*" element={<p>Pagina nu exista.</p>} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<RequireAuth />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/proiecte" element={<ProjectsPage />} />
+              <Route path="/proiecte/:id" element={<ProjectDetailsPage />} />
+              <Route path="/sarcini" element={<TasksPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Route>
         </Routes>
-      </main>
-    </>
+      </ToastProvider>
+    </AuthProvider>
   )
 }
 

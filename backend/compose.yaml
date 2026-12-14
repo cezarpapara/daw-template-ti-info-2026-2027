@@ -30,6 +30,12 @@ services:
       # codul din backend/app apare in container in /var/www/app;
       # orice modificare salvata in VS Code se vede imediat (fara build din nou)
       - ./app:/var/www/app
+      # vendor/ (pachetele Composer) si var/ (cache-ul Symfony) raman doar in container,
+      # in volume Docker (la fel ca node_modules la frontend). Pe Windows, citirea a mii de
+      # fisiere din folderul partajat facea fiecare cerere sa dureze ~5 secunde; asa ~0,3 secunde.
+      # Dupa prima pornire: docker exec daw-php composer install
+      - daw_vendor:/var/www/app/vendor
+      - daw_var:/var/www/app/var
     depends_on:
       daw-postgres:
         condition: service_healthy
@@ -48,7 +54,7 @@ services:
       # (raman acolo si dupa ce opriti containerele; folderul este in .gitignore)
       - ./docker/postgres/data:/var/lib/postgresql
       # Daca PostgreSQL nu porneste din cauza permisiunilor (se poate intampla pe Windows),
-      # comentati linia de mai sus si folositi un volum Docker (decomentati si "volumes" de jos):
+      # comentati linia de mai sus si folositi un volum Docker (decomentati si linia daw_postgres_data de jos):
       # - daw_postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "daw", "-d", "daw"]
@@ -56,5 +62,7 @@ services:
       timeout: 5s
       retries: 10
 
-# volumes:
-#   daw_postgres_data:
+volumes:
+  daw_vendor:
+  daw_var:
+  # daw_postgres_data:

@@ -1,13 +1,17 @@
 {
   "info": {
-    "name": "PW / DAW API (TI + Informatica, 2026-2027)",
-    "description": "Cereri de exemplu pentru backend-ul Symfony. Porniti backend-ul inainte (docker compose up -d in folderul backend).",
+    "name": "Task Manager API (Programare Web 2026-2027)",
+    "description": "Cereri de exemplu pentru backend-ul Symfony. Rulati intai 'Autentificare > Login': token-ul primit se salveaza automat in variabila {{token}} si este trimis la toate celelalte cereri.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
@@ -26,32 +30,17 @@
             "health"
           ]
         },
-        "description": "Verifica daca backend-ul si baza de date functioneaza."
+        "description": "Verifica daca backend-ul si baza de date functioneaza.",
+        "auth": {
+          "type": "noauth"
+        }
       }
     },
     {
-      "name": "Categorii",
+      "name": "Autentificare",
       "item": [
         {
-          "name": "Lista categoriilor",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/categories",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "categories"
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "Adauga categorie",
+          "name": "Login (cont demo)",
           "request": {
             "method": "POST",
             "header": [
@@ -61,63 +50,199 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/categories",
+              "raw": "{{baseUrl}}/api/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "categories"
+                "login"
+              ]
+            },
+            "description": "Intoarce un token si il salveaza in {{token}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"demo1234\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// salveaza token-ul primit, ca celelalte cereri sa il trimita automat",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('token', pm.response.json().token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cu parola gresita (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
               ]
             },
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Jucarii\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"gresit\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
-        }
-      ]
-    },
-    {
-      "name": "Produse",
-      "item": [
+        },
         {
-          "name": "Lista produselor",
+          "name": "Cont nou",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/products",
+              "raw": "{{baseUrl}}/api/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "products"
+                "register"
+              ]
+            },
+            "description": "Creeaza contul si salveaza token-ul.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Popescu\",\n  \"email\": \"ana@example.com\",\n  \"password\": \"parola123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// salveaza token-ul primit, ca celelalte cereri sa il trimita automat",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set('token', pm.response.json().token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Utilizatorul logat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
               ]
             },
             "description": ""
           }
         },
         {
-          "name": "Un produs dupa id",
+          "name": "Logout",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/products/1",
+              "raw": "{{baseUrl}}/api/logout",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "products",
+                "logout"
+              ]
+            },
+            "description": "Sterge token-ul din baza de date; cel vechi nu mai functioneaza."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistici (panou)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stats",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "stats"
+          ]
+        },
+        "description": "Totaluri pe status, sarcini intarziate, progresul proiectelor, urmatoarele termene."
+      }
+    },
+    {
+      "name": "Proiecte",
+      "item": [
+        {
+          "name": "Lista proiectelor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Un proiect (cu sarcini)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
                 "1"
               ]
             },
@@ -125,7 +250,7 @@
           }
         },
         {
-          "name": "Adauga produs",
+          "name": "Adauga proiect",
           "request": {
             "method": "POST",
             "header": [
@@ -135,40 +260,318 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/products",
+              "raw": "{{baseUrl}}/api/projects",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "products"
+                "projects"
               ]
             },
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mouse wireless\",\n  \"description\": \"Mouse optic, 1600 DPI\",\n  \"price\": \"59.90\",\n  \"categoryId\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
+              "raw": "{\n  \"name\": \"Licenta\",\n  \"description\": \"Lucrarea de licenta\"\n}"
             }
           }
         },
         {
-          "name": "Sterge produs",
+          "name": "Adauga proiect invalid (400)",
           "request": {
-            "method": "DELETE",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/products/1",
+              "raw": "{{baseUrl}}/api/projects",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "products",
+                "projects"
+              ]
+            },
+            "description": "Exemplu de validare: numele este obligatoriu.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifica proiect",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Proiect PW\",\n  \"description\": \"Descriere noua\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sterge proiect (si sarcinile lui)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sarcini",
+      "item": [
+        {
+          "name": "Lista sarcinilor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cautare + filtre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks?q=capitol&status=todo&priority=medium",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "capitol"
+                },
+                {
+                  "key": "status",
+                  "value": "todo"
+                },
+                {
+                  "key": "priority",
+                  "value": "medium"
+                }
+              ]
+            },
+            "description": "Parametri optionali: q, status (todo/in_progress/done), priority (low/medium/high), projectId, overdue=1."
+          }
+        },
+        {
+          "name": "Sarcini intarziate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks?overdue=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "overdue",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "O sarcina",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Adauga sarcina",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Scrie capitolul 2\",\n  \"description\": \"Partea teoretica\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"dueDate\": \"2027-01-15\",\n  \"projectId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Adauga sarcina cu data invalida (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Scrie capitolul 2\",\n  \"description\": \"Partea teoretica\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"dueDate\": \"2027-02-31\",\n  \"projectId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifica sarcina",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Scrie capitolul 2\",\n  \"description\": \"Partea teoretica\",\n  \"status\": \"in_progress\",\n  \"priority\": \"high\",\n  \"dueDate\": \"2027-01-15\",\n  \"projectId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Schimba doar statusul",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "1",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sterge sarcina",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
                 "1"
               ]
             },
@@ -177,5 +580,15 @@
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
