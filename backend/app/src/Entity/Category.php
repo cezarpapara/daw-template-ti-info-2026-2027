@@ -6,9 +6,11 @@ use App\Repository\CategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
-// O entitate = o tabela in baza de date (aici: tabela "category")
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
+#[UniqueEntity(fields: ['name'], message: 'Există deja o categorie cu acest nume.')]
 class Category
 {
     #[ORM\Id]
@@ -16,7 +18,14 @@ class Category
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, unique: true)]
+    #[Assert\NotBlank(message: 'Numele categoriei este obligatoriu.')]
+    #[Assert\Length(
+        min: 2,
+        max: 100,
+        minMessage: 'Numele categoriei trebuie să aibă cel puțin {{ limit }} caractere.',
+        maxMessage: 'Numele categoriei poate avea cel mult {{ limit }} caractere.'
+    )]
     private ?string $name = null;
 
     /**
@@ -57,13 +66,12 @@ class Category
         return $this->products;
     }
 
-    // Datele trimise ca JSON catre frontend
-    public function toArray(): array
+    public function toArray(?int $productCount = null): array
     {
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'productCount' => $this->products->count(),
+            'productCount' => $productCount ?? $this->products->count(),
         ];
     }
 }

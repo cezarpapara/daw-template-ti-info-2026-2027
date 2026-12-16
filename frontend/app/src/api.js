@@ -1,84 +1,92 @@
-// Toate cererile catre backend sunt grupate aici, intr-un singur loc.
-// Adresa backend-ului vine din fisierul .env (VITE_API_URL).
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+// Toate cererile către backend sunt grupate aici, într-un singur loc.
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080')
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '')
 
-// Functie generala: trimite cererea si intoarce raspunsul JSON (sau arunca o eroare)
+// Funcție generală: trimite cererea și întoarce răspunsul JSON (sau aruncă o eroare structurată)
 async function request(path, options = {}) {
+  const hasBody = options.body !== undefined
   const response = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
     ...options,
+    headers: {
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...options.headers,
+    },
   })
 
-  // 204 = "No Content" (de exemplu dupa stergere): nu exista JSON in raspuns
   if (response.status === 204) {
     return null
   }
 
-  const data = await response.json()
+  const data = await response.json().catch(() => ({}))
+
   if (!response.ok) {
-    throw new Error(data.error ?? `Eroare ${response.status}`)
+    const fields = data.errors || {}
+    const message =
+      Object.values(fields).join(' ') || data.error || `Eroare ${response.status}`
+    const error = new Error(message)
+    error.status = response.status
+    error.fields = fields
+    throw error
   }
+
   return data
 }
 
 export const api = {
   url: API_URL,
 
-  // GET /api/health
+  // Stare și statistici
   getHealth: () => request('/api/health'),
+  getStats: () => request('/api/stats'),
 
-  // GET /api/categories
+  // Categorii
   getCategories: () => request('/api/categories'),
-
-  // POST /api/categories
+  getCategory: (id) => request(`/api/categories/${id}`),
+  getCategoryProducts: (id) => request(`/api/categories/${id}/products`),
   createCategory: (category) =>
     request('/api/categories', { method: 'POST', body: JSON.stringify(category) }),
+  updateCategory: (id, category) =>
+    request(`/api/categories/${id}`, { method: 'PUT', body: JSON.stringify(category) }),
+  deleteCategory: (id) =>
+    request(`/api/categories/${id}`, { method: 'DELETE' }),
 
-  // GET /api/products
-  getProducts: () => request('/api/products'),
-
-  // GET /api/products/{id}
+  // Produse (cu suport pentru căutare, filtrare după categorie și sortare)
+  getProducts: (filters = {}) => {
+    const params = new URLSearchParams()
+    if (filters.search?.trim()) params.set('search', filters.search.trim())
+    if (filters.categoryId) params.set('categoryId', String(filters.categoryId))
+    if (filters.sort) params.set('sort', filters.sort)
+    const query = params.toString()
+    return request(query ? `/api/products?${query}` : '/api/products')
+  },
   getProduct: (id) => request(`/api/products/${id}`),
-
-  // POST /api/products
   createProduct: (product) =>
     request('/api/products', { method: 'POST', body: JSON.stringify(product) }),
+  updateProduct: (id, product) =>
+    request(`/api/products/${id}`, { method: 'PUT', body: JSON.stringify(product) }),
+  deleteProduct: (id) =>
+    request(`/api/products/${id}`, { method: 'DELETE' }),
 
-  // DELETE /api/products/{id}
-  deleteProduct: (id) => request(`/api/products/${id}`, { method: 'DELETE' }),
+  // Recenzii
+  getReviews: (productId) => request(`/api/products/${productId}/reviews`),
+  createReview: (data) =>
+    request('/api/reviews', { method: 'POST', body: JSON.stringify(data) }),
+  updateReview: (id, data) =>
+    request(`/api/reviews/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteReview: (id) =>
+    request(`/api/reviews/${id}`, { method: 'DELETE' }),
+
+  // Contact
+  getContactMessages: () => request('/api/contact'),
+  sendContactMessage: (data) =>
+    request('/api/contact', { method: 'POST', body: JSON.stringify(data) }),
+  deleteContactMessage: (id) =>
+    request(`/api/contact/${id}`, { method: 'DELETE' }),
 }
 
-// --- Recenzii (laboratorul 09) --
-// Adresa backend-ului fără „/api” la final, oricum ar fi scrisă în .env.
-const REVIEWS_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080')
-  .replace(/\/+$/, '')
-  .replace(/\/api$/, '');
-// Transformă un răspuns cu eroare într-un obiect Error cu mesaj citibil.
-async function reviewError(res) {
-  const body = await res.json().catch(() => ({}));
-  const fields = body.errors || {};
-  const message = Object.values(fields).join(' ')
-    || body.error || `Eroare ${res.status}`;
-  const error = new Error(message);
-  error.fields = fields; // erorile pe câmpuri (le folosim în laboratorul 10)
-  return error;
-}
-export async function getReviews(productId) {
-  const res = await fetch(`${REVIEWS_BASE}/api/products/${productId}/reviews`);
-  if (!res.ok) throw await reviewError(res);
-  return res.json();
-}
-export async function createReview(data) {
-  const res = await fetch(`${REVIEWS_BASE}/api/reviews`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw await reviewError(res);
-  return res.json();
-}
-export async function deleteReview(id) {
-  const url = `${REVIEWS_BASE}/api/reviews/${id}`;
-  const res = await fetch(url, { method: 'DELETE' });
-  if (!res.ok) throw await reviewError(res);
-}
+// Exporturi păstrate pentru compatibilitate cu ReviewSection.jsx
+export const getReviews = (productId) => api.getReviews(productId)
+export const createReview = (data) => api.createReview(data)
+export const updateReview = (id, data) => api.updateReview(id, data)
+export const deleteReview = (id) => api.deleteReview(id)

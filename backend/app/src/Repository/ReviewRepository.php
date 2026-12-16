@@ -16,28 +16,54 @@ class ReviewRepository extends ServiceEntityRepository
         parent::__construct($registry, Review::class);
     }
 
-//    /**
-//     * @return Review[] Returns an array of Review objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Toate recenziile împreună cu produsul asociat (evită interogările N+1).
+     *
+     * @return Review[]
+     */
+    public function findAllWithProduct(): array
+    {
+        return $this->createQueryBuilder('r')
+            ->addSelect('p')
+            ->join('r.product', 'p')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findOneBySomeField($value): ?Review
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Ultimele N recenzii împreună cu produsul lor (pentru dashboard).
+     *
+     * @return Review[]
+     */
+    public function findLatestWithProduct(int $limit = 3): array
+    {
+        return $this->createQueryBuilder('r')
+            ->addSelect('p')
+            ->join('r.product', 'p')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Total recenzii și rating mediu global, calculate direct în SQL.
+     *
+     * @return array{totalReviews: int, averageRating: ?float}
+     */
+    public function getGlobalStats(): array
+    {
+        $row = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id) AS totalReviews', 'AVG(r.rating) AS averageRating')
+            ->getQuery()
+            ->getSingleResult();
+
+        return [
+            'totalReviews' => (int) $row['totalReviews'],
+            'averageRating' => $row['averageRating'] !== null ? round((float) $row['averageRating'], 1) : null,
+        ];
+    }
 }

@@ -8,42 +8,77 @@ use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-// Toate rutele din acest controller incep cu /api/products
 #[Route('/api/products')]
 #[OA\Tag(name: 'Produse')]
-class ProductController extends AbstractController
+final class ProductController extends AbstractController
 {
-    // GET /api/products -> lista tuturor produselor
-    #[Route('', name: 'product_list', methods: ['GET'])]
-    #[OA\Response(response: 200, description: 'Lista produselor')]
-    public function list(ProductRepository $productRepository): JsonResponse
-    {
-        $products = $productRepository->findAllWithCategory();
-
-        return $this->json(array_map(fn (Product $product) => $product->toArray(), $products));
+    public function __construct(
+        private EntityManagerInterface $em,
+        private ProductRepository $products,
+        private CategoryRepository $categories,
+        private ValidatorInterface $validator,
+    ) {
     }
 
-    // GET /api/products/5 -> un singur produs, dupa id
-    #[Route('/{id}', name: 'product_show', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[OA\Response(response: 200, description: 'Produsul cerut')]
-    #[OA\Response(response: 404, description: 'Produsul nu exista')]
-    public function show(int $id, ProductRepository $productRepository): JsonResponse
+    #[Route('', name: 'product_list', methods: ['GET'])]
+    #[OA\Parameter(
+        name: 'search',
+        in: 'query',
+        description: 'Caută text în numele sau descrierea produsului',
+        schema: new OA\Schema(type: 'string')
+    )]
+    #[OA\Parameter(
+        name: 'categoryId',
+        in: 'query',
+        description: 'Filtrează produsele după ID-ul categoriei',
+        schema: new OA\Schema(type: 'integer')
+    )]
+    #[OA\Parameter(
+        name: 'sort',
+        in: 'query',
+        description: 'Sortare: name_asc, name_desc, price_asc, price_desc, rating_desc',
+        schema: new OA\Schema(
+            type: 'string',
+            enum: ['name_asc', 'name_desc', 'price_asc', 'price_desc', 'rating_desc']
+        )
+    )]
+    #[OA\Response(response: 200, description: 'Lista produselor cu rating mediu')]
+    public function list(Request $request): JsonResponse
     {
-        $product = $productRepository->find($id);
+        $search = trim((string) $request->query->get('search', ''));
+        $rawCategoryId = $request->query->get('categoryId');
+        $categoryId = filter_var($rawCategoryId, FILTER_VALIDATE_INT);
+        $sort = (string) $request->query->get('sort', 'name_asc');
 
+        $items = $this->products->findFilteredWithRatings(
+            $search,
+            ($categoryId !== false && $categoryId > 0) ? $categoryId : null,
+            $sort
+        );
+
+        return $this->json($items);
+    }
+
+    #[Route('/{id<\d+>}', name: 'product_show', methods: ['GET'])]
+    #[OA\Response(response: 200, description: 'Produsul cerut împreună cu rating-ul mediu')]
+    #[OA\Response(response: 404, description: 'Produsul nu există')]
+    public function show(int $id): JsonResponse
+    {
+        $product = $this->products->findOneWithRating($id);
         if ($product === null) {
-            return $this->json(['error' => 'Produsul nu exista.'], Response::HTTP_NOT_FOUND);
+            return $this->json(['error' => 'Produsul nu există.'], Response::HTTP_NOT_FOUND);
         }
 
-        return $this->json($product->toArray());
+        return $this->json($product);
     }
 
-    // POST /api/products -> adauga un produs nou
     #[Route('', name: 'product_create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
@@ -59,55 +94,120 @@ class ProductController extends AbstractController
     )]
     #[OA\Response(response: 201, description: 'Produsul a fost creat')]
     #[OA\Response(response: 400, description: 'Date invalide')]
-    public function create(
-        Request $request,
-        CategoryRepository $categoryRepository,
-        EntityManagerInterface $entityManager,
-    ): JsonResponse {
-        $data = json_decode($request->getContent(), true) ?? [];
-
-        $name = trim($data['name'] ?? '');
-        $price = $data['price'] ?? null;
-        $category = $categoryRepository->find($data['categoryId'] ?? 0);
-
-        // Validari simple
-        if ($name === '') {
-            return $this->json(['error' => 'Numele produsului este obligatoriu.'], Response::HTTP_BAD_REQUEST);
-        }
-        if (!is_numeric($price) || $price < 0) {
-            return $this->json(['error' => 'Pretul trebuie sa fie un numar pozitiv.'], Response::HTTP_BAD_REQUEST);
-        }
-        if ($category === null) {
-            return $this->json(['error' => 'Categoria aleasa nu exista.'], Response::HTTP_BAD_REQUEST);
-        }
-
+    public function create(Request $request): JsonResponse
+    {
         $product = new Product();
-        $product->setName($name);
-        $product->setDescription(trim($data['description'] ?? '') ?: null);
-        $product->setPrice(number_format((float) $price, 2, '.', ''));
-        $product->setCategory($category);
+        $errors = $this->fill($product, $request);
+        if ($errors !== []) {
+            return $this->validationErrorResponse($errors);
+        }
 
-        $entityManager->persist($product);
-        $entityManager->flush();
+        $this->em->persist($product);
+        $this->em->flush();
 
         return $this->json($product->toArray(), Response::HTTP_CREATED);
     }
 
-    // DELETE /api/products/5 -> sterge un produs
-    #[Route('/{id}', name: 'product_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
-    #[OA\Response(response: 204, description: 'Produsul a fost sters')]
-    #[OA\Response(response: 404, description: 'Produsul nu exista')]
-    public function delete(int $id, ProductRepository $productRepository, EntityManagerInterface $entityManager): Response
+    #[Route('/{id<\d+>}', name: 'product_update', methods: ['PUT'])]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(
+            required: ['name', 'price', 'categoryId'],
+            properties: [
+                new OA\Property(property: 'name', type: 'string', example: 'Mouse wireless Pro'),
+                new OA\Property(property: 'description', type: 'string', example: 'Mouse optic, 3200 DPI'),
+                new OA\Property(property: 'price', type: 'string', example: '79.90'),
+                new OA\Property(property: 'categoryId', type: 'integer', example: 1),
+            ]
+        )
+    )]
+    #[OA\Response(response: 200, description: 'Produsul a fost actualizat')]
+    #[OA\Response(response: 400, description: 'Date invalide')]
+    #[OA\Response(response: 404, description: 'Produsul nu există')]
+    public function update(int $id, Request $request): JsonResponse
     {
-        $product = $productRepository->find($id);
-
+        $product = $this->products->findOneWithCategory($id);
         if ($product === null) {
-            return $this->json(['error' => 'Produsul nu exista.'], Response::HTTP_NOT_FOUND);
+            return $this->json(['error' => 'Produsul nu există.'], Response::HTTP_NOT_FOUND);
         }
 
-        $entityManager->remove($product);
-        $entityManager->flush();
+        $errors = $this->fill($product, $request);
+        if ($errors !== []) {
+            return $this->validationErrorResponse($errors);
+        }
+
+        $this->em->flush();
+
+        return $this->json($this->products->findOneWithRating($id));
+    }
+
+    #[Route('/{id<\d+>}', name: 'product_delete', methods: ['DELETE'])]
+    #[OA\Response(response: 204, description: 'Produsul a fost șters')]
+    #[OA\Response(response: 404, description: 'Produsul nu există')]
+    public function delete(int $id): Response
+    {
+        $product = $this->products->find($id);
+        if ($product === null) {
+            return $this->json(['error' => 'Produsul nu există.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $this->em->remove($product);
+        $this->em->flush();
 
         return new Response(null, Response::HTTP_NO_CONTENT);
+    }
+
+    private function fill(Product $product, Request $request): array
+    {
+        try {
+            $data = $request->toArray();
+        } catch (JsonException) {
+            return ['body' => 'Corpul cererii trebuie să fie un obiect JSON valid.'];
+        }
+
+        $errors = [];
+
+        $name = is_string($data['name'] ?? null) ? trim($data['name']) : '';
+        $description = is_string($data['description'] ?? null) ? trim($data['description']) : '';
+
+        $rawPrice = $data['price'] ?? null;
+        if ($rawPrice === null || $rawPrice === '') {
+            $product->setPrice(null);
+        } elseif (!is_numeric($rawPrice)) {
+            $product->setPrice(null);
+            $errors['price'] = 'Prețul trebuie să fie un număr valid.';
+        } else {
+            $numericPrice = (float) $rawPrice;
+            if ($numericPrice < 0 || $numericPrice > 99999999.99) {
+                $product->setPrice((string) $rawPrice);
+            } else {
+                $product->setPrice(number_format($numericPrice, 2, '.', ''));
+            }
+        }
+
+        $categoryId = filter_var($data['categoryId'] ?? null, FILTER_VALIDATE_INT);
+        $category = ($categoryId !== false && $categoryId > 0)
+            ? $this->categories->find($categoryId)
+            : null;
+
+        $product
+            ->setName($name)
+            ->setDescription($description === '' ? null : $description)
+            ->setCategory($category);
+
+        foreach ($this->validator->validate($product) as $violation) {
+            $field = $violation->getPropertyPath();
+            $errors[$field] ??= $violation->getMessage();
+        }
+
+        return $errors;
+    }
+
+    private function validationErrorResponse(array $errors): JsonResponse
+    {
+        return $this->json([
+            'error' => implode(' ', $errors),
+            'errors' => $errors,
+        ], Response::HTTP_BAD_REQUEST);
     }
 }
