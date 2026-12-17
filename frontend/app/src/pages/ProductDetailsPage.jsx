@@ -1,3 +1,4 @@
+import ReviewSection from '../components/ReviewSection';
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api.js'
@@ -29,8 +30,11 @@ function ProductDetailsPage() {
           <p><strong>Descriere:</strong> {product.description || '-'}</p>
           <p className="muted">Date primite de la <code>GET {api.url}/api/products/{product.id}</code></p>
         </section>
-      )}
+      )}    <ReviewSection productId={id} />
+
+
     </>
+    
   )
 }
 
