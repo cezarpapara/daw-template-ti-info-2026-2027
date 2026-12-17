@@ -156,3 +156,10 @@ button {
 .form-counter { margin: 0; font-size: 0.85rem; color: #6b7280; }
 .form-success { color: #2e7d32; font-weight: bold; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* câmp cu eroare: chenar roșu (React pune aria-invalid="true") */
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] { border: 2px solid #b42318; }
+/* mesajul de eroare de sub câmp */
+.error { color: #b42318; display: block; font-size: 0.9rem; }

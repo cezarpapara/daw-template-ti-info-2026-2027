@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Validator\ValidatorInterface; // "validatorul" care verifică regulile #[Assert]
 
 #[OA\Tag(name: 'Reviews')]                              // în Swagger, rutele apar grupate sub "Reviews"
 final class ReviewController extends AbstractController
@@ -28,6 +29,7 @@ final class ReviewController extends AbstractController
         private EntityManagerInterface $em,
         private ReviewRepository $reviews,
         private ProductRepository $products,
+                private ValidatorInterface $validator,   // Symfony ni-l oferă singur (injectare de dependențe)
     ) {
     }
 

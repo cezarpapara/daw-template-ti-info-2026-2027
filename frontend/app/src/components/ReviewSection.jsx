@@ -1,70 +1,66 @@
 // Componenta ReviewSection: afișează, adaugă și șterge recenziile unui produs.
-import { useEffect, useState } from 'react';                      // useState = memorie; useEffect = cod rulat după afișare
-import { getReviews, createReview, deleteReview } from '../api';  // funcțiile scrise în api.js
+import { useEffect, useState } from 'react';                     // useState = memorie; useEffect = cod rulat după afișare
+import { getReviews, createReview, deleteReview } from '../api'; // funcțiile din api.js
 
-// Valorile de început ale formularului (nota începe de la "5").
-const EMPTY_FORM = { author: '', rating: '5', comment: '' };
+const EMPTY_FORM = { author: '', rating: '5', comment: '' };    // valorile de început ale formularului
 
-// { productId } = props: id-ul produsului vine de la pagina care folosește componenta.
 export default function ReviewSection({ productId }) {
   // ── STAREA ──
   const [reviews, setReviews] = useState([]);    // lista recenziilor
   const [loading, setLoading] = useState(true);  // true cât timp se încarcă lista
-  const [error, setError] = useState('');        // mesaj de eroare ('' = nicio eroare)
-  const [form, setForm] = useState(EMPTY_FORM);  // ce a scris utilizatorul în formular
+  const [error, setError] = useState('');        // eroarea generală ('' = nicio eroare)
+  const [form, setForm] = useState(EMPTY_FORM);  // ce a scris utilizatorul
   const [saving, setSaving] = useState(false);   // true cât timp se trimite recenzia
-  const [thanks, setThanks] = useState(false);   // (ex. 2) true cât timp se afișează "Mulțumim"
+  const [thanks, setThanks] = useState(false);   // true cât timp se vede "Mulțumim"
+  const [fieldErrors, setFieldErrors] = useState({}); // NOU: erorile pe câmpuri, ex. { author: '...' }
 
-  // ── ÎNCĂRCAREA LISTEI ──
-  // useEffect rulează la afișare și de fiecare dată când se schimbă productId (valoarea din [ ]).
+  // ── ÎNCĂRCAREA LISTEI (la afișare și când se schimbă productId) ──
   useEffect(() => {
-    setLoading(true);                            // începem încărcarea
-    setError('');                                // ștergem eroarea veche
-    getReviews(productId)                        // cerem recenziile de la API (GET)
-      .then(setReviews)                          // la succes, le punem în stare
+    setLoading(true);
+    setError('');
+    getReviews(productId)                        // GET către API
+      .then(setReviews)                          // la succes, punem lista în stare
       .catch((err) => setError(err.message))     // la eroare, păstrăm mesajul
-      .finally(() => setLoading(false));         // în ambele cazuri, oprim "Se încarcă"
+      .finally(() => setLoading(false));
   }, [productId]);
 
-  // ── NOTA MEDIE (ex. 1) ──
-  // reduce parcurge lista și adună notele (pornește de la 0); împărțim la numărul de recenzii.
-  // Dacă lista e goală, evităm împărțirea la zero și punem null. toFixed(1) = o zecimală.
+  // Nota medie: reduce adună notele; dacă lista e goală, null (evităm împărțirea la zero)
   const average = reviews.length > 0
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
     : null;
 
-  // Se apelează la fiecare tastare în formular (la fel ca la formularul de contact).
+  // La fiecare tastare: copiază formularul și schimbă doar câmpul tastat
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value }); // copiază formularul și schimbă doar câmpul tastat
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  // Se apelează la trimiterea formularului.
+  // La trimiterea formularului
   async function handleSubmit(e) {
     e.preventDefault();                          // oprește reîncărcarea paginii
-    setSaving(true);                             // dezactivăm butonul cât timp se trimite
+    setSaving(true);
     setError('');
+    setFieldErrors({});                          // NOU: ștergem erorile vechi ale câmpurilor
     try {
-      // POST către API; "await" așteaptă răspunsul serverului
-      const created = await createReview({
+      const created = await createReview({       // POST către API
         author: form.author,
-        rating: Number(form.rating),             // din formular vine text ("5"); serverul cere număr
+        rating: Number(form.rating),             // din formular vine text; serverul cere număr
         comment: form.comment,
-        productId: Number(productId),            // id-ul din adresă e text; îl facem număr
+        productId: Number(productId),
       });
-      setReviews((list) => [created, ...list]);  // recenzia nouă prima, în fața celor vechi
-      setForm(EMPTY_FORM);                       // golim formularul
-      setThanks(true);                           // (ex. 2) arătăm mesajul de mulțumire
-      setTimeout(() => setThanks(false), 3000);  // (ex. 2) după 3000 ms (3 secunde) îl ascundem
+      setReviews((list) => [created, ...list]);  // recenzia nouă prima
+      setForm(EMPTY_FORM);
+      setThanks(true);                           // mesajul de mulțumire
+      setTimeout(() => setThanks(false), 3000);  // dispare după 3 secunde
     } catch (err) {
-      setError(err.message);                     // serverul a respins datele: arătăm mesajul
+      setError(err.message);                     // mesajul general
+      setFieldErrors(err.fields || {});          // NOU: erorile pe câmpuri trimise de server (sau obiect gol)
     } finally {
-      setSaving(false);                          // reactivăm butonul
+      setSaving(false);
     }
   }
 
-  // Se apelează la apăsarea butonului "Șterge".
+  // La apăsarea butonului "Șterge"
   async function handleDelete(id) {
-    // dacă utilizatorul apasă "Anulează", ieșim din funcție
     if (!window.confirm('Sigur ștergeți această recenzie?')) return;
     try {
       await deleteReview(id);                    // DELETE către API
@@ -78,52 +74,54 @@ export default function ReviewSection({ productId }) {
   return (
     <section className="reviews">
       <h2>Recenzii ({reviews.length})</h2>
-
-      {/* (ex. 1) media apare doar dacă există recenzii (altfel average este null) */}
       {average && <p>Nota medie: {average} din 5</p>}
-      {/* mesajele de stare: se încarcă / eroare / listă goală */}
       {loading && <p>Se încarcă recenziile...</p>}
       {error && <p className="error">{error}</p>}
       {!loading && reviews.length === 0 && <p>Nu există încă recenzii.</p>}
 
       <ul className="review-list">
-        {/* .map() creează câte un <li> pentru fiecare recenzie; key = id unic */}
         {reviews.map((r) => (
           <li key={r.id}>
             <strong>{r.author}</strong>{' '}
-            {/* '★'.repeat(n) repetă steaua de n ori; restul până la 5 sunt stele goale */}
             <span className="stars" role="img" aria-label={`${r.rating} din 5 stele`}>
               {'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}
             </span>
             <small> · {r.createdAt}</small>
-            {/* comentariul apare doar dacă există */}
+            {/* React afișează comentariul ca TEXT (nu cod), deci un <script> sau <img onerror> nu rulează: protecție XSS */}
             {r.comment && <p>{r.comment}</p>}
             <button type="button" onClick={() => handleDelete(r.id)}>Șterge</button>
           </li>
         ))}
       </ul>
 
-      <form onSubmit={handleSubmit}>
+      {/* NOU: noValidate = browserul nu mai blochează trimiterea, ca să se vadă regulile serverului */}
+      <form onSubmit={handleSubmit} noValidate>
         <h3>Adăugați o recenzie</h3>
         <label>
           Numele vostru
-          <input name="author" value={form.author} onChange={handleChange} required />
+          {/* NOU: aria-invalid devine "true" când există eroare (CSS-ul îi pune chenar roșu) */}
+          <input name="author" value={form.author} onChange={handleChange}
+                 aria-invalid={Boolean(fieldErrors.author)} required />
+          {/* NOU: eroarea câmpului, afișată doar dacă există */}
+          {fieldErrors.author && <span className="error">{fieldErrors.author}</span>}
         </label>
         <label>
           Nota
-          <select name="rating" value={form.rating} onChange={handleChange}>
+          <select name="rating" value={form.rating} onChange={handleChange}
+                  aria-invalid={Boolean(fieldErrors.rating)}>
             {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
+          {fieldErrors.rating && <span className="error">{fieldErrors.rating}</span>}
         </label>
         <label>
           Comentariu (opțional)
-          <textarea name="comment" value={form.comment} onChange={handleChange} rows={3} />
+          <textarea name="comment" value={form.comment} onChange={handleChange} rows={3}
+                    aria-invalid={Boolean(fieldErrors.comment)} />
+          {fieldErrors.comment && <span className="error">{fieldErrors.comment}</span>}
         </label>
-        {/* disabled={saving}: butonul e dezactivat cât timp se trimite recenzia */}
         <button type="submit" disabled={saving}>
           {saving ? 'Se trimite...' : 'Trimite recenzia'}
         </button>
-        {/* (ex. 2) mesaj verde, vizibil 3 secunde după o trimitere reușită */}
         {thanks && <p className="form-success">Mulțumim pentru recenzie!</p>}
       </form>
     </section>

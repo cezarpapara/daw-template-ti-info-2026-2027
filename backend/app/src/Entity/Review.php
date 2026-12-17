@@ -6,7 +6,7 @@ namespace App\Entity;                // "adresa" clasei în proiect
 use App\Repository\ReviewRepository; // clasa care citește recenzii din baza de date (generată automat)
 use Doctrine\DBAL\Types\Types;       // constante pentru tipuri de coloane (ex. Types::TEXT)
 use Doctrine\ORM\Mapping as ORM;     // "ORM" = prescurtare pentru atributele Doctrine (#[ORM\...])
-
+use Symfony\Component\Validator\Constraints as Assert; // "Assert" = regulile de validare (#[Assert\...])
 // Atribut Doctrine: clasa asta este o entitate (= o tabelă), iar repository-ul ei este ReviewRepository.
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
 class Review
@@ -17,24 +17,36 @@ class Review
     #[ORM\Column]                     // proprietatea devine coloană în tabelă
     private ?int $id = null;          // ?int = întreg sau null; private = vizibilă doar în clasă; null până la salvare
 
-    #[ORM\Column(length: 100)]        // coloană text, cel mult 100 de caractere (VARCHAR(100))
+        #[ORM\Column(length: 100)]                  // coloană text, cel mult 100 de caractere
+    #[Assert\NotBlank(message: 'Autorul este obligatoriu.')] // nu are voie să fie gol
+    // (ex. 1) min: 2 = cel puțin 2 caractere; {{ limit }} se înlocuiește cu numărul din regulă
+    #[Assert\Length(
+        min: 2,
+        max: 100,
+        minMessage: 'Autorul trebuie să aibă cel puțin {{ limit }} caractere.',
+        maxMessage: 'Cel mult {{ limit }} caractere.',
+    )]
     private ?string $author = null;
 
-    #[ORM\Column]                     // coloană de numere întregi
+    #[ORM\Column]                               // coloană de numere întregi
+    // Range = valoarea trebuie să fie între min și max
+    #[Assert\Range(min: 1, max: 5, notInRangeMessage: 'Nota trebuie să fie între {{ min }} și {{ max }}.')]
     private ?int $rating = null;
 
-    #[ORM\Column(type: Types::TEXT, nullable: true)] // text lung; nullable: true = poate lipsi (comentariul e opțional)
+    #[ORM\Column(type: Types::TEXT, nullable: true)] // text lung, poate lipsi
+    #[Assert\Length(max: 1000, maxMessage: 'Comentariul are cel mult {{ limit }} caractere.')]
+    // (★ ex. 3) Regex cu match: false = comentariul NU are voie să conțină "spam" (/i = litere mari sau mici)
+    #[Assert\Regex(pattern: '/spam/i', match: false, message: 'Comentariul nu poate conține cuvântul „spam”.')]
     private ?string $comment = null;
 
-    #[ORM\Column]                     // coloană cu data și ora (devine created_at în tabelă)
+    #[ORM\Column]                               // data și ora creării
     private ?\DateTimeImmutable $createdAt = null;
 
-    // Relația ManyToOne: multe recenzii -> un produs.
-    // Doctrine creează coloana product_id (cheia străină) în tabela review.
+    // Relația ManyToOne: multe recenzii -> un produs (coloana product_id)
     #[ORM\ManyToOne]
-    // nullable: false = orice recenzie TREBUIE să aibă un produs;
-    // onDelete: 'CASCADE' = dacă ștergi produsul, i se șterg automat și recenziile.
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    // NotNull = produsul trebuie să existe (în fill() punem find(...), care dă null dacă id-ul nu există)
+    #[Assert\NotNull(message: 'Produsul indicat nu există.')]
     private ?Product $product = null;
 
     // Constructorul rulează când creezi un obiect nou (new Review()): pune data curentă.
