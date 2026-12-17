@@ -13,6 +13,7 @@ export default function ReviewSection({ productId }) {
   const [error, setError] = useState('')
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState({})
 
   // Incarcam recenziile produsului
   useEffect(() => {
@@ -38,6 +39,7 @@ export default function ReviewSection({ productId }) {
     e.preventDefault()
     setSaving(true)
     setError('')
+    setFieldErrors({})
 
     try {
       const created = await api.createReview({
@@ -51,6 +53,7 @@ export default function ReviewSection({ productId }) {
       setForm(EMPTY_FORM)
     } catch (err) {
       setError(err.message)
+      setFieldErrors(err.fieldErrors || {})
     } finally {
       setSaving(false)
     }
@@ -113,7 +116,7 @@ export default function ReviewSection({ productId }) {
         ))}
       </ul>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <h3>Adăugați o recenzie</h3>
 
         <label>
@@ -124,6 +127,8 @@ export default function ReviewSection({ productId }) {
             onChange={handleChange}
             required
           />
+          {fieldErrors.author && (<span className="error">{fieldErrors.author}</span>
+          )}
         </label>
 
         <label>
@@ -139,6 +144,8 @@ export default function ReviewSection({ productId }) {
               </option>
             ))}
           </select>
+          {fieldErrors.rating && (<span className="error">{fieldErrors.rating}</span>
+          )}
         </label>
 
         <label>
@@ -149,6 +156,8 @@ export default function ReviewSection({ productId }) {
             onChange={handleChange}
             rows={3}
           />
+          {fieldErrors.comment && (<span className="error">{fieldErrors.comment}</span>
+          )}
         </label>
 
         <button type="submit" disabled={saving}>
