@@ -102,3 +102,4 @@ export async function deleteReview(id) {
   if (!res.ok) throw await reviewError(res);
   // la succes serverul răspunde 204 (fără corp), deci NU apelăm res.json()
 }
+

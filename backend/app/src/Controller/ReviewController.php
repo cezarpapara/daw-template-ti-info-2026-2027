@@ -133,9 +133,37 @@ final class ReviewController extends AbstractController
         $this->em->remove($review);                      // marchează obiectul pentru ștergere
         $this->em->flush();                              // trimite DELETE la PostgreSQL
         return new Response(null, 204);                  // 204 = No Content: reușit, fără corp de răspuns
-    }
+    }    // ───── VALIDAREA (folosită de POST și PUT) ─────
 
-    // ───── VALIDAREA (folosită de POST și PUT) ─────
+    // Completează recenzia din JSON și o validează cu Symfony Validator; întoarce erorile (câmp => mesaj).
+    private function fill(Review $review, Request $request): array
+    {
+        try {
+            $data = $request->toArray();           // citește corpul cererii ca JSON
+        } catch (JsonException) {                  // JSON stricat sau gol
+            return ['body' => 'Corpul cererii trebuie să fie un obiect JSON valid.'];
+        }
+
+        // Pregătim valorile. Regulile NU mai sunt verificate aici, ci pe entitate (#[Assert...]).
+        $author = is_string($data['author'] ?? null) ? trim($data['author']) : '';
+        $comment = is_string($data['comment'] ?? null) ? trim($data['comment']) : '';
+        $rating = is_int($data['rating'] ?? null) ? $data['rating'] : 0; // 0 = valoare invalidă (nota minimă e 1)
+
+        // Punem valorile în obiect; un productId inexistent face ca find() să întoarcă null => regula NotNull dă eroare
+        $review->setAuthor($author)
+            ->setRating($rating)
+            ->setComment($comment === '' ? null : $comment)
+            ->setProduct($this->products->find((int) ($data['productId'] ?? 0)));
+
+        $errors = [];                              // aici strângem erorile
+        // validate() verifică obiectul după toate atributele #[Assert...] și întoarce lista de încălcări
+        foreach ($this->validator->validate($review) as $violation) {
+            // getPropertyPath() = numele câmpului (ex. 'author'); getMessage() = mesajul nostru în română
+            $errors[$violation->getPropertyPath()] = $violation->getMessage();
+        }
+        return $errors;                            // gol = totul valid
+    }
+}// ───── VALIDAREA (folosită de POST și PUT) ─────
 
     // Verifică JSON-ul primit și completează recenzia. Întoarce un tablou de erori (câmp => mesaj); gol = totul ok.
     private function fill(Review $review, Request $request): array
